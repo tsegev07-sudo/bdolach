@@ -191,7 +191,10 @@ jobs:
             Get-ChildItem -LiteralPath $folder -Filter '*.lnk' | ForEach-Object { Write-Output "  $($_.Name)" }
             $link = Join-Path $folder ($name + '.lnk')
             if (-not (Test-Path -LiteralPath $link)) { throw "No icon at $link" }
-            $s = $shell.CreateShortcut($link)
+            # WScript.Shell can't open a Hebrew file name either: read a copy
+            $copy = Join-Path $env:RUNNER_TEMP 'check.lnk'
+            Copy-Item -LiteralPath $link -Destination $copy -Force
+            $s = $shell.CreateShortcut($copy)
             Write-Output "$link"
             Write-Output " opens: $($s.TargetPath) $($s.Arguments)"
             Write-Output " icon: $($s.IconLocation)"
