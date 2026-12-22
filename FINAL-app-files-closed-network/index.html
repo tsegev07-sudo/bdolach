@@ -1,0 +1,1719 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f2933">
+  <title>&#x5d1;&#x5d3;"&#x5d7; &#x5e1;&#x5d5;&#x5e4;&#x5d4;</title>
+  <!-- iPhone / iPad: "Add to Home Screen" opens full screen, with this icon -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="&#x5d1;&#x5d3;&quot;&#x5d7; &#x5e1;&#x5d5;&#x5e4;&#x5d4;">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <style>
+/* ---------- Colours (day mode) ---------- */
+:root {
+  --yellow: #ffffa8;
+  --white: #ffffff;
+  --green: #a0f99a;
+  --red: #ffbcbc;
+
+  --bg: #ffffff; /* page background (changes per tab) */
+  --text: #111111;
+  --muted: #555555;
+  --line: #9aa0a6;
+  --bar-bg: #1f2933;
+  --bar-text: #ffffff;
+  --accent: #0b5cad;
+  --done: #2e7d32;
+  --chip-bg: #ffffff;
+  /* Floating buttons: dark glass so they stand out on the light pages */
+  --glass: rgba(31, 41, 51, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.25);
+  --glass-text: #ffffff;
+
+  --font: "Noto Sans Hebrew", "Rubik", "Arial Hebrew", Arial, system-ui, sans-serif;
+}
+
+/* ---------- Night mode: dark background, dimmed colours ---------- */
+:root[data-theme="night"] {
+  --yellow: #4a4a1c;
+  --white: #2c2f33;
+  --green: #1f4a1c;
+  --red: #4f2626;
+
+  /* Softer than white, so the screen doesn't glare in a dark cockpit */
+  --text: #c4c4c4;
+  --muted: #959595;
+  --line: #5f6368;
+  --bar-bg: #0d1117;
+  --bar-text: #d0d0d0;
+  --accent: #7fb2ff;
+  --done: #81c784;
+  --chip-bg: #1b1d20;
+  /* Floating buttons: lighter grey glass so they stand out on the dark page,
+     without being a bright white light at night */
+  --glass: rgba(120, 128, 140, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-text: #f2f2f2;
+}
+
+/* Page background follows the active tab, like the printed book */
+body[data-tab="yellow"] { --bg: var(--yellow); }
+body[data-tab="white"] { --bg: var(--white); }
+body[data-tab="green"] { --bg: var(--green); }
+body[data-tab="red"] { --bg: var(--red); }
+:root[data-theme="night"] body { --bg: #16181b; }
+
+/* Night: the page is dark for every tab, so a line in the tab's colour
+   under the top bar keeps the colour cue */
+:root[data-theme="night"] body[data-tab="yellow"] { --tab-edge: #85852a; }
+:root[data-theme="night"] body[data-tab="white"] { --tab-edge: #5f656d; }
+:root[data-theme="night"] body[data-tab="green"] { --tab-edge: #357a2e; }
+:root[data-theme="night"] body[data-tab="red"] { --tab-edge: #8a3f3f; }
+:root[data-theme="night"] .topbar { border-bottom: 4px solid var(--tab-edge, var(--line)); }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 20px;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  overflow-x: hidden; /* never scroll sideways */
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Colour tabs ---------- */
+.tabs {
+  display: flex;
+  flex: none;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bar-bg);
+}
+
+.tab {
+  flex: 1;
+  min-height: 56px;
+  border: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  /* Tabs that are not open are dimmed; the open one is shown at full brightness */
+  filter: brightness(0.68) saturate(0.75);
+  transition: filter 0.15s ease;
+}
+
+.tab[data-tab="yellow"] { background: var(--yellow); }
+.tab[data-tab="white"] { background: var(--white); }
+.tab[data-tab="green"] { background: var(--green); }
+.tab[data-tab="red"] { background: var(--red); }
+
+.tab.active { filter: none; }
+
+/* Night: the other tabs fade almost into the dark bar, and the open tab
+   switches to a clearly lighter shade of its colour with bright bold text */
+:root[data-theme="night"] .tab {
+  filter: none;
+  color: #c8c8c8;
+  font-weight: 600;
+}
+:root[data-theme="night"] .tab.active {
+  filter: none;
+  color: #ffffff;
+  font-weight: 800;
+}
+:root[data-theme="night"] .tab.active[data-tab="yellow"] { background: #85852a; }
+:root[data-theme="night"] .tab.active[data-tab="white"] { background: #5f656d; }
+:root[data-theme="night"] .tab.active[data-tab="green"] { background: #357a2e; }
+:root[data-theme="night"] .tab.active[data-tab="red"] { background: #8a3f3f; }
+
+/* A tab with no pages yet: dimmer still, and marked "\0005d1\0005e7\0005e8\0005d5\0005d1" (coming soon) */
+.tab:disabled {
+  opacity: 0.75;
+  cursor: default;
+  line-height: 1.15;
+}
+
+.tab:disabled::after {
+  content: '\0005d1\0005e7\0005e8\0005d5\0005d1';
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.topbar-title {
+  flex: 1;
+  text-align: center;
+}
+
+.page-header {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.page-label {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.topbar-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.icon-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--chip-bg);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ---------- Page content ---------- */
+.page {
+  flex: 1;
+  overflow-y: auto;
+  /* bottom padding leaves room for the floating buttons */
+  padding: 16px max(24px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  outline: none;
+  /* --fit is set by js/app.js: shrinks the page text so the whole page fits the screen */
+  font-size: calc(1em * var(--fit, 1));
+  overflow-x: hidden; /* never scroll sideways */
+  overflow-wrap: anywhere; /* a word wider than the screen breaks instead of overflowing */
+}
+
+.page-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.title {
+  margin: 0.2em 0 0.4em;
+  font-size: 2em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.heading {
+  margin: 1.1em 0 0.35em;
+  font-size: 1.3em;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  scroll-margin-top: 12px;
+}
+
+.heading:first-child { margin-top: 0.3em; }
+
+.text { margin: 8px 0; }
+
+.end {
+  margin: 1.2em 0 0.3em;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---------- Checklist ---------- */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list.columns-2 {
+  column-count: 2;
+  column-gap: 32px;
+}
+
+.list.columns-2 .item { break-inside: avoid; }
+
+.item {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  padding: 0.3em 0.5em;
+  border-radius: 10px;
+  user-select: none;
+}
+
+/* Tickable rows: a tap target in pixels (at least 44px, Apple's minimum),
+   so it never shrinks with the text. Note-only rows aren't tapped. */
+.item[data-key] {
+  min-height: 44px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.item[data-key] + .item[data-key] { margin-top: 2px; }
+
+.item:active { background: rgba(127, 127, 127, 0.15); }
+
+.item-num {
+  flex: none;
+  /* Wide enough for "\002713 12", so ticking doesn't move the text */
+  min-width: 2.6em;
+  border-radius: 1em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.item-num::after { content: '.'; }
+
+.item-body { flex: 1; }
+
+/* A ticked item: dimmed and crossed out, still readable; its number stays,
+   with a check mark, on a green background */
+.item.done .item-body {
+  opacity: 0.6;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.item.done .item-num {
+  background: var(--done);
+  color: #ffffff;
+}
+
+.item.done .item-num::before { content: '\002713 '; }
+.item.done .item-num::after { content: ''; }
+
+:root[data-theme="night"] .item.done .item-num {
+  background: #2e5e31;
+  color: #e0e0e0;
+}
+
+.sub {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sub li { margin: 2px 0; }
+
+/* Notes and reference lists (check: false) are not tickable */
+.list.notes .item,
+.list.reference .item { cursor: default; }
+.list.notes .item:active,
+.list.reference .item:active { background: none; }
+
+/* ---------- Inline elements ---------- */
+/* Inline text, not a block, so it wraps together with the word before it */
+.ref {
+  position: relative;
+  display: inline;
+  margin: 0 0.15em;
+  padding: 0.1em 0.4em;
+  border: 2px solid var(--text);
+  border-radius: 4px;
+  background: var(--chip-bg);
+  font-size: 0.9em;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Invisible, larger tap area around the small box (at least 44 x 44px) */
+.ref::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.link {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link.missing {
+  color: var(--muted);
+  text-decoration-style: dotted;
+}
+
+/* Keeps numbers, units and English codes in the right order inside Hebrew */
+bdi { unicode-bidi: isolate; }
+
+/* English codes (T-ILS, ANTI ICE + PROBEHEAT) never break in the middle;
+   ordinary sentences, bold ones included, wrap normally */
+bdi.code { white-space: nowrap; }
+
+/* ---------- Tables ---------- */
+.table {
+  width: 100%;
+  margin: 10px 0;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  text-align: center;
+}
+
+.table th,
+.table td {
+  padding: 6px 8px;
+  border: 1.5px solid var(--text);
+}
+
+.table th {
+  background: rgba(127, 127, 127, 0.25);
+  font-weight: 800;
+}
+
+/* ---------- Floating page buttons ---------- */
+/* Separate, semi-transparent ("glass") round buttons that float over the page */
+.fab,
+.fab-pill {
+  position: fixed;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: var(--glass-text);
+  transition: transform 0.12s ease, background-color 0.12s ease, opacity 0.2s ease;
+}
+
+.fab {
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.fab-back { right: max(18px, env(safe-area-inset-right)); }
+.fab-next { left: max(18px, env(safe-area-inset-left)); }
+
+.fab svg,
+.fab-pill svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fab svg { width: 30px; height: 30px; }
+
+/* Nothing to go back to / last page: the button disappears instead of greying out */
+.fab:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fab-pill {
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  left: 50%;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.fab-pill[hidden] { display: none; }
+.fab-pill svg { width: 20px; height: 20px; }
+
+.fab:active {
+  transform: scale(0.92);
+  background: var(--accent);
+  color: #fff;
+}
+
+.fab-pill:active {
+  transform: translateX(-50%) scale(0.95);
+  background: var(--accent);
+  color: #fff;
+}
+
+/* The note a boxed number led to: highlighted for a moment */
+.item.flash { animation: flash 3s ease-out; }
+
+@keyframes flash {
+  0%, 50% { background: rgba(255, 193, 7, 0.45); }
+  100% { background: transparent; }
+}
+
+/* The silent video that keeps an iPhone / iPad screen on (js/app.js):
+   on the page, so iOS plays it, but invisible and never in the way */
+.awake-video {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Table of contents (inside the pop-up) ---------- */
+.toc-entry {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: right;
+}
+
+.toc-entry .toc-page { color: var(--muted); }
+
+/* The open page's sections: marked with a bar on the right */
+.toc-entry.current {
+  box-shadow: inset -5px 0 0 var(--accent);
+  background: rgba(127, 127, 127, 0.12);
+  font-weight: 700;
+}
+
+/* ---------- Pop-up sheet (table of contents, messages) ---------- */
+.sheet {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 10;
+  cursor: pointer; /* iPhone / iPad only send taps on the dimmed area to "clickable" elements */
+}
+
+.sheet[hidden] { display: none; }
+
+.sheet-card {
+  position: relative;
+  width: min(900px, 100%);
+  max-height: 80%;
+  overflow-y: auto;
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0;
+  background: var(--bg);
+  color: var(--text);
+  cursor: auto;
+  overscroll-behavior: contain; /* scrolling the list never scrolls or refreshes the page behind */
+}
+
+/* Grab bar at the top: the sheet can be swiped down to close it */
+.sheet-handle {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 44px;
+  height: 5px;
+  margin-left: -22px;
+  border-radius: 3px;
+  background: var(--muted);
+  opacity: 0.5;
+}
+
+:root:not([data-theme="night"]) .sheet-card { background: #ffffff; }
+
+.sheet h2 {
+  margin: 0 0 12px;
+  font-size: 1.1em;
+}
+
+
+/* ---------- Wide screens (tablet on its side) ---------- */
+/* The page flows into two columns, right then left like the book,
+   so it fits at full text size instead of shrinking */
+@media (orientation: landscape) and (min-width: 900px) {
+  .page-inner {
+    max-width: 1500px;
+    column-count: 2;
+    column-gap: 48px;
+    column-rule: 1px dashed var(--line);
+  }
+  .title { column-span: all; }
+  .heading { break-after: avoid; }
+  .item, .table, .sub { break-inside: avoid; }
+  /* A two-column list inside a column would be too narrow */
+  .list.columns-2 { column-count: 1; }
+
+  /* A page too long to fit even in two columns: one column that scrolls
+     (set by js/app.js) */
+  .page.one-column .page-inner {
+    max-width: 900px;
+    column-count: auto;
+    column-rule: none;
+  }
+  .page.one-column .list.columns-2 { column-count: 2; }
+}
+
+/* ---------- Narrow screens (phone / portrait) ---------- */
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .tab { min-height: 46px; font-size: 17px; }
+  .topbar { gap: 6px; padding: 6px 8px; }
+  .page-header { font-size: 18px; }
+  .page-label { font-size: 13px; }
+  .topbar-tools { gap: 4px; }
+  .icon-btn { min-width: 40px; min-height: 40px; font-size: 16px; }
+  .page { padding: 10px 12px calc(80px + env(safe-area-inset-bottom)); }
+  .item { gap: 0.4em; padding: 0.3em 0.2em; }
+  .item-num { min-width: 2.4em; }
+  .table { font-size: 0.8em; }
+  .table th, .table td { padding: 4px; }
+  .list.columns-2 { column-count: 1; }
+  .fab { width: 54px; height: 54px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .fab-back { right: max(14px, env(safe-area-inset-right)); }
+  .fab-next { left: max(14px, env(safe-area-inset-left)); }
+  .fab svg { width: 26px; height: 26px; }
+  .fab-pill { height: 40px; font-size: 15px; bottom: calc(21px + env(safe-area-inset-bottom)); }
+}
+
+</style>
+</head>
+<body>
+  <!-- Colour tabs (yellow / white / green / red), built by js/app.js -->
+  <nav id="tabs" class="tabs" aria-label="&#x5dc;&#x5e9;&#x5d5;&#x5e0;&#x5d9;&#x5d5;&#x5ea;"></nav>
+
+  <header class="topbar">
+    <button id="homeBtn" class="icon-btn"
+        aria-label="&#x5ea;&#x5d5;&#x5db;&#x5df; &#x5e2;&#x5e0;&#x5d9;&#x5d9;&#x5e0;&#x5d9;&#x5dd;">&#x2630;</button>
+    <div class="topbar-title">
+      <div id="pageHeader" class="page-header"></div>
+      <div id="pageLabel" class="page-label"></div>
+    </div>
+    <div class="topbar-tools">
+      <button id="nightBtn" class="icon-btn" aria-label="&#x5de;&#x5e6;&#x5d1; &#x5dc;&#x5d9;&#x5dc;&#x5d4;">&#x263e;</button>
+    </div>
+  </header>
+
+  <main id="page" class="page" tabindex="-1"></main>
+
+  <!-- Floating page buttons (no bar). As in a Hebrew book:
+       "&#x5d7;&#x5d6;&#x5d5;&#x5e8;" on the right returns to the page you were on before (a return
+       arrow, not a page-turn chevron: after a jump it goes back to where you
+       came from, which isn't always the previous page),
+       "&#x5d4;&#x5de;&#x5e9;&#x5da;" on the left goes to the next page. -->
+  <button id="backBtn" class="fab fab-back" aria-label="&#x5d7;&#x5d6;&#x5d5;&#x5e8;">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l5 5-5 5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+  </button>
+  <button id="nextBtn" class="fab fab-next" aria-label="&#x5d4;&#x5de;&#x5e9;&#x5da;">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <!-- Shown only when something on the page is ticked -->
+  <button id="resetBtn" class="fab-pill" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+    &#x5e0;&#x5e7;&#x5d4; &#x5e1;&#x5d9;&#x5de;&#x5d5;&#x5e0;&#x5d9;&#x5dd;
+  </button>
+  <!-- Shown for a few seconds after "&#x5e0;&#x5e7;&#x5d4; &#x5e1;&#x5d9;&#x5de;&#x5d5;&#x5e0;&#x5d9;&#x5dd;", to bring the ticks back -->
+  <button id="undoBtn" class="fab-pill" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    &#x5d1;&#x5d8;&#x5dc; &#x5e0;&#x5d9;&#x5e7;&#x5d5;&#x5d9;
+  </button>
+
+  <!-- Pop-up used for the table of contents and messages -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true">
+      <!-- Grab bar: the sheet can be swiped down to close it -->
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Content first, then the app that renders it -->
+  <script>/* content/book.js */
+/*
+ * The book: general details and the colour tabs.
+ * Each tab's pages live in their own file (content/white.js, ...),
+ * which calls BOOK.addPages(...). index.html must load each file.
+ */
+var BOOK = {
+  title: '\u05d1\u05d3"\u05d7 \u05e1\u05d5\u05e4\u05d4',
+  subtitle: '\u05e0\u05d5\u05d4\u05dc\u05d9 \u05d7\u05d9\u05e8\u05d5\u05dd',
+  edition: '\u05e2\u05d3\u05db\u05d5\u05df 6 \u00b7 \u05de\u05e8\u05e5 2025',
+  marking: '\u05e1\u05d5\u05d3\u05d9', /* classification marking shown next to each page number */
+  startTab: 'white', /* the tab the app opens on */
+
+  /* Order matches the printed book (right to left). */
+  /* prefix = the page-number prefix used in cross-references, e.g. (\u05d7\u05d7-43) */
+  tabs: [
+    { id: 'yellow', name: '\u05e6\u05d4\u05d5\u05d1', prefix: '\u05d7' },
+    { id: 'white', name: '\u05dc\u05d1\u05df', prefix: '\u05dc' },
+    { id: 'green', name: '\u05d9\u05e8\u05d5\u05e7', prefix: null },
+    { id: 'red', name: '\u05d0\u05d3\u05d5\u05dd', prefix: '\u05d7\u05d7' }
+  ],
+
+  pages: [],
+
+  addPages: function (tabId, pages) {
+    var tab = this.tabs.find(function (t) { return t.id === tabId; });
+    pages.forEach(function (p) {
+      p.tab = tabId;
+      p.id = tab.prefix + '-' + p.num; /* e.g. "\u05dc-1" */
+      BOOK.pages.push(p);
+    });
+  }
+};
+
+</script>
+  <script>/* content/white.js */
+/*
+ * \u05dc\u05e9\u05d5\u05e0\u05d9\u05ea \u05dc\u05d1\u05df \u2014 \u05d1\u05d3"\u05d7 \u05de\u05d6"\u05d0 (pages 180\u2013182 of the PDF).
+ *
+ * How to write content
+ * ====================
+ * Each page has a number (num) and a list of blocks, shown top to bottom.
+ *
+ * Block types:
+ * { type: 'title', text: '...' } large centred title
+ * { type: 'heading', text: '...' } underlined section heading
+ * { type: 'list', items: [ ... ] } numbered checklist (1, 2, 3...)
+ * columns: 2 -> show the list in two columns
+ * notes: true -> this list holds the notes that ^1, ^2... point to
+ * check: false -> a list to read, not to tick (e.g. required equipment).
+ * Lists are tickable unless they have one of these two.
+ * { type: 'text', text: '...' } plain paragraph
+ * { type: 'end' } "- \u05e1\u05d5\u05e3 \u05d1\u05d3"\u05d7 -"
+ *
+ * A list item is either text, or an object with extras:
+ * { text: '...', sub: ['...', '...'] } lettered sub-items (\u05d0, \u05d1...)
+ * { text: '...', table: { head: [...], rows: [[...]] } }
+ *
+ * Inside any text:
+ * **bold** -> bold
+ * ^1 -> boxed note reference; tapping it shows note 1 of this tab
+ * (\u05d7\u05d7-43) -> link to page \u05d7\u05d7-43 (also \u05d7-12, \u05dc-3 ...)
+ */
+BOOK.addPages('white', [
+  {
+    num: 1,
+    header: '\u05d1\u05d3"\u05d7 \u05de\u05d6"\u05d0',
+    blocks: [
+      { type: 'title', text: '\u05d1\u05d3"\u05d7 \u05de\u05d6"\u05d0' },
+      { type: 'heading', text: '\u05e2\u05dc \u05d4\u05e7\u05e8\u05e7\u05e2' },
+      {
+        type: 'list',
+        items: [
+          ('**\u05e2\u05e8\u05d5\u05e5 \u05d4\u05e1\u05e2\u05d4** - \u05d1\u05d3\u05d5\u05e7 \u05de\u05d6"\u05d0, \u05d6\u05de\u05df ' +
+              '\u05dc\u05de\u05e2\u05d2\u05dc, \u05d1\u05e1\u05d9\u05e1 \u05de\u05e9\u05e0\u05d4.'),
+          '**BINGO** - \u05db\u05d9\u05d9\u05dc \u05d1\u05d4\u05ea\u05d0\u05dd.',
+          ('**\u05dc\u05d7\u05e5** - \u05db\u05d9\u05d9\u05dc \u05d5\u05d4\u05e9\u05d5\u05d5\u05d4 \u05dc\u05d2\u05d5\u05d1\u05d4 \u05d4' +
+              '\u05d1\u05e1\u05d9\u05e1. ^1'),
+          '**TCN** - T/R, \u05ea\u05d3\u05e8 - \u05db\u05d9\u05d9\u05dc \u05d5\u05d1\u05d3\u05d5\u05e7.',
+          ('**ILS** - \u05ea\u05d3\u05e8, COURSE, CMD STRG \u05de\u05d5\u05d0\u05e8 - \u05db\u05d9\u05d9\u05dc \u05d5\u05d1\u05d3\u05d5' +
+              '\u05e7. ^2'),
+          '**ANTI ICE + PROBEHEAT** - \u05d1\u05d3\u05d5\u05e7.',
+          '**\u05e8\u05d3\u05d9\u05d5** - \u05d1\u05d3\u05d5\u05e7.',
+          '**\u05e4\u05d0\u05e0\u05dc HUD** - \u05d5\u05d3\u05d0 ATT / FPM.',
+          '**\u05d6\u05e2"\u05d8** - \u05d1\u05d3\u05d5\u05e7.',
+          '**INS** - \u05d5\u05d3\u05d0 \u05de\u05d0\u05d5\u05e4\u05e1.',
+          '**\u05d3\u05d9\u05d5\u05e7 EGI** - \u05d1\u05d3\u05d5\u05e7.'
+        ]
+      },
+      { type: 'heading', text: '\u05d4\u05ea\u05d9\u05d9\u05e9\u05e8\u05d5\u05ea \u05d5\u05d4\u05de\u05e8\u05d0\u05d4' },
+      {
+        type: 'list',
+        items: [
+          ('**\u05d0\u05e4\u05e1 \u05d5\u05d4\u05e9\u05d5\u05d5\u05d4 \u05db\u05d9\u05d5\u05d5\u05e0\u05d9\u05dd** - \u05d1\u05d5\u05dc ' +
+              '\u05e8\u05d0\u05e9\u05d9, \u05d1\u05d5\u05dc \u05d7\u05d9\u05e8\u05d5\u05dd, \u05ea\u05e2"\u05dc, \u05de\u05e6\u05e4' +
+              '\u05df, \u05de\u05e6\u05e4\u05df \u05d7\u05d9\u05e8\u05d5\u05dd.'),
+          '**ANTI ICE** - ON.',
+          '**PROBEHEAT** - PROBEHEAT.',
+          '**\u05e0"\u05e6** - \u05e2"\u05e4 SID.',
+          ('**\u05de\u05d4\u05d9\u05e8\u05d5\u05ea \u05d8\u05d9\u05e1\u05d4 \u05d1\u05e2\u05e0\u05e0\u05d5\u05ea \u05e4\u05e2\u05d9\u05dc' +
+              '\u05d4 (CAS)** - 320 \u05e7\'.')
+        ]
+      }
+    ]
+  },
+
+  {
+    num: 2,
+    header: '\u05d1\u05d3"\u05d7 \u05de\u05d6"\u05d0',
+    blocks: [
+      { type: 'heading', text: '\u05d4\u05e6\u05d8\u05e8\u05e4\u05d5\u05ea' },
+      {
+        type: 'list',
+        items: [
+          ('**\u05de\u05d6"\u05d0 \u05d1\u05d1\u05e1\u05d9\u05e1** - \u05d1\u05d3\u05d5\u05e7 \u05de\u05d6"\u05d0, \u05ea\u05d4\u05dc' +
+              '\u05d9\u05da \u05de\u05d1\u05d5\u05e6\u05e2, \u05e8\u05d5\u05d7, \u05de\u05e6\u05d1 \u05de\u05e1\u05dc\u05d5\u05dc\u05d9' +
+              '\u05dd, \u05d1\u05e1\u05d9\u05e1 \u05de\u05e9\u05e0\u05d4.'),
+          '**BINGO** - \u05db\u05d9\u05d9\u05dc \u05d1\u05d4\u05ea\u05d0\u05dd.',
+          '**\u05dc\u05d7\u05e5** - \u05db\u05d9\u05d9\u05dc.',
+          '**TCN** - T/R, \u05ea\u05d3\u05e8 - \u05db\u05d9\u05d9\u05dc \u05d5\u05d1\u05d3\u05d5\u05e7.',
+          ('**ILS** - \u05ea\u05d3\u05e8, COURSE, CMD STRG \u05de\u05d5\u05d0\u05e8 - \u05db\u05d9\u05d9\u05dc \u05d5\u05d1\u05d3\u05d5' +
+              '\u05e7. ^2'),
+          ('**\u05e0"\u05e6** - TDZ \u05de\u05e1\u05dc\u05d5\u05dc \u05d4\u05ea\u05d4\u05dc\u05d9\u05da (\u05e0"\u05e6 49 - 40 \u05d0' +
+              '\u05dd \u05e0\u05d9\u05ea\u05df).'),
+          '**\u05d4\u05e6\u05dc\u05d1 \u05e0\u05ea\u05d5\u05e0\u05d9\u05dd** - TCN, NAV, \u05d1\u05e7\u05e8.',
+          ('**\u05d4\u05ea\u05e8\u05d0\u05d5\u05ea \u05d2\u05d5\u05d1\u05d4** - BARO \u05dc\u05e4\u05d9 IF, \u05de\u05d2"\u05d0 \u05dc' +
+              '\u05e4\u05d9 \u05de\u05d9\u05e0\u05d9\u05de\u05d4 \u05d0\u05d9\u05e9\u05d9\u05ea.'),
+          ('**\u05d1\u05d5\u05d7\u05e8 \u05e2\u05d6\u05e8 \u05e0\u05d9\u05d5\u05d5\u05d8** - \u05e2"\u05e4 \u05d4\u05ea\u05d4\u05dc\u05d9' +
+              '\u05da \u05d4\u05de\u05d1\u05d5\u05e6\u05e2. ^3'),
+          '**HSI** - \u05db\u05d9\u05d9\u05dc COURSE. ^3',
+          '**ANTI ICE + PROBEHEAT** - \u05d4\u05e4\u05e2\u05dc.',
+          '**\u05e4\u05d0\u05e0\u05dc HUD** - VV / VAH.',
+          ('**\u05ea\u05d0\u05d5\u05e8\u05d5\u05ea** - \u05d7\u05d9\u05e6\u05d5\u05e0\u05d9\u05ea \u05e9\u05e7\u05d5\u05dc \u05dc\u05d4' +
+              '\u05e4\u05e1\u05d9\u05e7, \u05e4\u05e0\u05d9\u05de\u05d9\u05d5\u05ea \u05db\u05e0\u05d3\u05e8\u05e9.'),
+          ('**\u05d0\u05e4\u05e1 \u05d5\u05d4\u05e9\u05d5\u05d5\u05d4 \u05db\u05d9\u05d5\u05d5\u05e0\u05d9\u05dd** - \u05ea\u05e2"\u05dc,' +
+              ' \u05d1\u05d5\u05dc \u05e8\u05d0\u05e9\u05d9, \u05de\u05e6\u05e4\u05df, \u05d1\u05d5\u05dc \u05d7\u05d9\u05e8\u05d5\u05dd' +
+              ', \u05de\u05e6\u05e4\u05df \u05d7\u05d9\u05e8\u05d5\u05dd.'),
+          '**\u05de\u05d5\u05d3 \u05de\u05d8\u05d5\u05e1** - NAV.',
+          ('**\u05d3\u05d9\u05d5\u05e7 EGI** - \u05d1\u05d3\u05d5\u05e7 (\u05e0\u05d3\u05e8\u05e9 \u05d3\u05d9\u05d5\u05e7 \u05ea\u05d7' +
+              '\u05ea M25 \u05d5-GPS \u05ea\u05d7\u05ea 10 \u05dc\u05d1\u05d9\u05e6\u05d5\u05e2 ILS - NAV).'),
+          '**DOI** - \u05dc\u05d0 \u05d1\u05ea\u05e2"\u05dc.',
+          '**CZ** - \u05d1\u05e6\u05e2.',
+          '**\u05e2\u05d1\u05d5\u05e8 \u05e2\u05dc \u05d4\u05ea\u05d4\u05dc\u05d9\u05da \u05d4\u05de\u05d1\u05d5\u05e6\u05e2.** ^4'
+        ]
+      }
+    ]
+  },
+
+  {
+    num: 3,
+    header: '\u05d1\u05d3"\u05d7 \u05de\u05d6"\u05d0',
+    blocks: [
+      { type: 'heading', text: '\u05e0\u05d7\u05d9\u05ea\u05d4 \u05e2\u05dc \u05de\u05e1\u05dc\u05d5\u05dc \u05e8\u05d8\u05d5\u05d1' },
+      {
+        type: 'list',
+        items: [
+          '**\u05de\u05e9\u05e7\u05dc** - \u05d4\u05e4\u05d7\u05ea \u05db\u05db\u05dc \u05d4\u05e0\u05d9\u05ea\u05df.',
+          ('**\u05e8\u05d5\u05d7** - \u05d5\u05d3\u05d0 \u05d1\u05de\u05d2\u05d1\u05dc\u05d5\u05ea (20-90\u00ba \u05e7\', 28-45\u00ba ' +
+              '\u05e7\', \u05dc\u05dc\u05d0 \u05e8\u05d5\u05d7 \u05d2\u05d1).'),
+          '**\u05e4\u05d9\u05d9\u05e0\u05dc** - 13\u00ba \u05d6"\u05d4.',
+          ('**\u05e2\u05e6\u05d9\u05e8\u05d4 \u05d0\u05d5\u05d5\u05d9\u05e8\u05d5\u05d3\u05d9\u05e0\u05de\u05d9\u05ea** - \u05e2\u05d3 10' +
+              '0 \u05e7\'.'),
+          ('**\u05d4\u05d5\u05e8\u05d3 \u05d0\u05e3 \u05d5\u05d1\u05dc\u05d5\u05dd \u05d1\u05dc\u05d9\u05de\u05d4 \u05e8\u05e6\u05d9' +
+              '\u05e4\u05d4 \u05d5\u05de\u05d9\u05e8\u05d1\u05d9\u05ea, \u05de"\u05d0 \u05de\u05dc\u05d0 \u05d1\u05d7\u05d5\u05e5, ' +
+              '\u05e1\u05d8\u05d9\u05e7 \u05de\u05dc\u05d0 \u05d0\u05d7\u05d5\u05e8\u05d4.**'),
+          '**\u05d5\u05d5** - \u05d0\u05dd \u05e0\u05d3\u05e8\u05e9.'
+        ]
+      },
+      { type: 'heading', text: '\u05d4\u05e2\u05e8\u05d5\u05ea \u05e0\u05d5\u05e1\u05e4\u05d5\u05ea' },
+      {
+        type: 'list',
+        notes: true,
+        items: [
+          ('**\u05de\u05d3 \u05d2\u05d5\u05d1\u05d4** - \u05d4\u05e4\u05e8\u05e9 \u05de\u05d9\u05e8\u05d1\u05d9 \u05ea\u05e7\u05d9\u05df ' +
+              '\u05d1\u05d9\u05df \u05d4\u05ea\u05d0 \u05dc\u05ea\u05e2"\u05dc - 75 \u05e8\u05d2\u05dc.'),
+          '**\u05db\u05d9\u05d5\u05dc COURSE \u05d1-DED** (\u05d3\u05e3 T-ILS) - \u05de\u05d4\u05e4\u05e0\u05e7\u05e1 + 5\u00ba.',
+          {
+            text: ('**\u05d1\u05d5\u05d7\u05e8 \u05e2\u05d6\u05e8 \u05e0\u05d9\u05d5\u05d5\u05d8 \u05d5\u05db\u05d9\u05d5\u05dc CRS ' +
+                '\u05d1-HSI:**'),
+            table: {
+              head: ['\u05ea\u05d4\u05dc\u05d9\u05da \u05de\u05d1\u05d5\u05e6\u05e2', '\u05e6\u05dc\u05e2 \u05d9\u05e6\u05d9\u05d0\u05d4',
+                  '\u05e6\u05dc\u05e2 \u05db\u05e0\u05d9\u05e1\u05d4', 'CRS \u05d1-HSI'],
+              rows: [
+                ['ILS NAV', 'NAV', 'ILS / NAV', '\u05de\u05d4\u05e4\u05e0\u05e7\u05e1 + 5\u00ba'],
+                ['ILS TCN', 'TCN', 'ILS / TCN', '\u05de\u05d4\u05e4\u05e0\u05e7\u05e1'],
+                ['TCN', 'TCN', 'TCN', '\u05de\u05d4\u05e4\u05e0\u05e7\u05e1']
+              ]
+            }
+          },
+          {
+            text: ('**\u05de\u05d4\u05d9\u05e8\u05d5\u05d9\u05d5\u05ea \u05d8\u05d9\u05e1\u05d4 \u05d5\u05d8\u05d5\u05d5\u05d7 \u05de' +
+                '\u05d6\u05e2\u05e8\u05d9 \u05d1\u05d9\u05df \u05de\u05d8\u05d5\u05e1\u05d9 \u05e7\u05e8\u05d1 \u05d1\u05ea\u05d4\u05dc' +
+                '\u05d9\u05da:**'),
+            sub: [
+              ('\u05e6\u05dc\u05e2 \u05d9\u05e6\u05d9\u05d0\u05d4 - 320 \u05e7\', 7 \u05de\u05d9\u05d9\u05dc \u05d1\u05d9\u05df \u05de' +
+                  '\u05d8\u05d5\u05e1\u05d9\u05dd.'),
+              ('\u05e6\u05dc\u05e2 \u05db\u05e0\u05d9\u05e1\u05d4 - 180 \u05e7\', 3 \u05de\u05d9\u05d9\u05dc \u05d1\u05d9\u05df \u05de' +
+                  '\u05d8\u05d5\u05e1\u05d9\u05dd.')
+            ]
+          }
+        ]
+      },
+      { type: 'heading', text: ('\u05de\u05db\u05e9\u05d9\u05e8\u05d9 \u05d7\u05d5\u05d1\u05d4 \u05d1\u05de\u05d8\u05d5\u05e1 \u05dc' +
+          '\u05d8\u05d9\u05e1\u05d4 \u05d1\u05db\u05d8"\u05de') },
+      {
+        type: 'list',
+        columns: 2,
+        check: false,
+        items: [
+          'ANTI ICE + PROBEHEAT.',
+          '\u05de\u05db\u05e9\u05d9\u05e8 \u05e8\u05d3\u05d9\u05d5 \u05d0\u05d7\u05d3.',
+          '\u05de\u05d3 \u05de\u05d4\u05d9\u05e8\u05d5\u05ea.',
+          '\u05de\u05d3 \u05d2\u05d5\u05d1\u05d4. ^1',
+          '\u05d1\u05d5\u05dc \u05e8\u05d0\u05e9\u05d9 + \u05d1\u05d5\u05dc \u05d7\u05d9\u05e8\u05d5\u05dd.',
+          'ILS \u05d0\u05d5 TCN.',
+          'EGI.',
+          '\u05d6\u05e2"\u05d8 (\u05dc\u05d4\u05de\u05e8\u05d0\u05d4 \u05d1\u05dc\u05d1\u05d3).'
+        ]
+      },
+      { type: 'end' }
+    ]
+  }
+]);
+
+</script>
+  <script>/* js/awake-video.js */
+/*
+ * A 2-second, 16x16 black video with silence, embedded here so it works
+ * offline and plays straight from memory (Safari can refuse to play a video
+ * file that comes from the offline cache).
+ *
+ * Used only on iPhone / iPad: js/app.js plays it, muted and out of sight, in a
+ * loop. iOS never turns the screen off while a video is playing, which keeps
+ * the screen on in versions where the Wake Lock API doesn't work in an app
+ * added to the home screen (before iOS 18.4).
+ *
+ * Made with:
+ * ffmpeg -f lavfi -i color=c=black:s=16x16:r=1 -f lavfi -i anullsrc=r=8000:cl=mono -t 2
+ * -c:v libx264 -profile:v baseline -level 3.0 -pix_fmt yuv420p -tune stillimage
+ * -c:a aac -b:a 8k -shortest -movflags +faststart awake.mp4
+ */
+var AWAKE_VIDEO = ('data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAXAbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQA' +
+    'AAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAll0cmFrAAAAXHRraGQAAAADAA' +
+    'AAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAA' +
+    'AAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRs' +
+    'ZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAuHN0c2QAAAAAAAAAAQAAAKhhdmM' +
+    'xAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALmF2Y0MBQsAe/+EAFmdCwB' +
+    '7ZHsBEAAADAAQAAAMACDxYuSABAAVoy4PEyAAAABBwYXNwAAAAAQAAAAEAAAAUYnRydAAAAAAAAApQAAAKUAAAABhzdHRzAAAAAAAAAAEAAAACAABAAAAAABRzdHNzAAAAA' +
+    'AAAAAEAAAABAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAABAAAAAQAAABxzdHN6AAAAAAAAAAAAAAACAAACiQAAAAsAAAAYc3RjbwAAAAAAAAACAAAGBQAACK4AAAKRdHJhawAA' +
+    'AFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAAfQAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHM' +
+    'AAAAcZWxzdAAAAAAAAAABAAAH0AAABAAAAQAAAAACCW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAAEKAVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAA' +
+    'AAU291bmRIYW5kbGVyAAAAAbRtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAXhzdGJsAAAAfnN0c2QAAAAAAAAAA' +
+    'QAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAE/BYCAgAUViFblAAaAgIABAgAAABRidHJ0' +
+    'AAAAAAAAH0AAAAE/AAAAIHN0dHMAAAAAAAAAAgAAABAAAAQAAAAAAQAAAoAAAAAoc3RzYwAAAAAAAAACAAAAAQAAAAEAAAABAAAAAgAAAAgAAAABAAAAWHN0c3oAAAAAAAA' +
+    'AAAAAABEAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAABxzdGNvAAAAAAAAAAMAAAXwAAAIjg' +
+    'AACLkAAAAac2dwZAEAAAByb2xsAAAAAgAAAAH//wAAABxzYmdwAAAAAHJvbGwAAAABAAAAEQAAAAEAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyY' +
+    'XBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC8W1kYXTeAgBMYXZjNjAuMzEuMTAyAAIwQA4AAAJy' +
+    'BgX//27cRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0' +
+    'gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MCByZWY9MyBkZWJsb2NrPTE6LTM6LTMgYW5hbHlzZT0weDE6MHgxMTEgbWU9aG' +
+    'V4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTIuMDA6MC43MCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZ' +
+    'HpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTQgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRl' +
+    'Y2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWl' +
+    'uPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PT' +
+    'Y5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjIwAIAAAAAPZYiEBfOf//8PRQABV5+AARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAHQZo4C+c6g' +
+    'AEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAH');
+
+</script>
+  <script>/* js/app.js */
+/*
+ * \u05d1\u05d3"\u05d7 \u05e1\u05d5\u05e4\u05d4 \u2014 the app.
+ * Reads the content from BOOK (content/*.js) and renders it.
+ *
+ * Addresses (the part after # in the URL):
+ * (empty) -> opens the first page of BOOK.startTab
+ * #\u05dc-1 -> page \u05dc-1
+ * #\u05dc-1/h2 -> page \u05dc-1, scrolled to its 3rd heading (counting from 0)
+ * #\u05dc-3/n2 -> the page with the tab's notes, scrolled to note 2 (highlighted)
+ *
+ * Every page you open is added to the history, so "\u05d7\u05d6\u05d5\u05e8" (and the Android
+ * back button) returns to the page you were on before, at the same spot.
+ */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var els = {
+    tabs: $('tabs'),
+    page: $('page'),
+    header: $('pageHeader'),
+    label: $('pageLabel'),
+    back: $('backBtn'),
+    next: $('nextBtn'),
+    reset: $('resetBtn'),
+    undo: $('undoBtn'),
+    home: $('homeBtn'),
+    night: $('nightBtn'),
+    sheet: $('sheet'),
+    sheetBody: $('sheetBody'),
+    sheetCard: document.querySelector('.sheet-card')
+  };
+
+  /* Ticked items, per page. Saved on the device, so they survive the app */
+  /* being reloaded (Android and iPhone close apps in the background, e.g. */
+  /* while the crew switches to another app mid-procedure). */
+  /* Saved ticks are dropped when they are older than TICKS_MAX_AGE (counted */
+  /* from the last tick), and when the content has changed since, so a tick */
+  /* can never land on a different step. */
+  var TICKS_KEY = 'ticks';
+  var TICKS_MAX_AGE = 2 * 60 * 60 * 1000; /* 2 hours */
+  var CONTENT_STAMP = contentStamp();
+  var ticks = loadTicks();
+  var current = null; /* the page being shown, or null on the home screen */
+
+  /* ---------------- Small helpers ---------------- */
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* not available */ }
+  }
+
+  /* A short fingerprint of all the pages' content */
+  function contentStamp() {
+    var text = JSON.stringify(BOOK.pages), hash = 0;
+    for (var i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+    return hash;
+  }
+
+  function loadTicks() {
+    var saved;
+    try {
+      saved = JSON.parse(storageGet(TICKS_KEY));
+    } catch (e) {
+      return {}; /* damaged saved data: start with nothing ticked */
+    }
+    var fresh = saved && saved.content === CONTENT_STAMP &&
+      Date.now() - saved.time < TICKS_MAX_AGE;
+    return (fresh && saved.ticks) || {};
+  }
+
+  function saveTicks() {
+    storageSet(TICKS_KEY, JSON.stringify({ time: Date.now(), content: CONTENT_STAMP, ticks: ticks }));
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function findPage(id) {
+    return BOOK.pages.find(function (p) { return p.id === id; }) || null;
+  }
+
+  function findTab(id) {
+    return BOOK.tabs.find(function (t) { return t.id === id; });
+  }
+
+  function tabHasPages(tabId) {
+    return BOOK.pages.some(function (p) { return p.tab === tabId; });
+  }
+
+  function pageLabel(page) {
+    var tab = findTab(page.tab);
+    return tab.prefix + ' - ' + page.num + ' - ' + BOOK.marking;
+  }
+
+  /* ---------------- Text formatting ---------------- */
+
+  /* Turns the content mini-syntax into HTML: */
+  /* **bold** ^1 (note reference) (\u05d7\u05d7-43) (link to a page) */
+  /* */
+  /* Right-to-left fixes: every English code (TCN, ANTI ICE + PROBEHEAT, T/R...) */
+  /* and every bold term is "isolated" with <bdi>, so inside a Hebrew line they */
+  /* keep the order they were written in, as in the printed book. */
+  var ISO_START = '\u0001', ISO_END = '\u0002';
+
+  function format(text) {
+    var s = String(text);
+
+    /* Page links first, so they are not split by the English-code rule */
+    s = s.replace(/(^|[^\u0590-\u05FF\w])((?:\u05d7\u05d7|\u05d7|\u05dc)-\d+)/g, function (m, before, id) {
+      return before + '\u0003' + id + '\u0004';
+    });
+
+    /* English codes: a run of Latin letters/digits, may contain spaces, / + - */
+    s = s.replace(/[A-Za-z][A-Za-z0-9\/ +\-]*[A-Za-z0-9]|[A-Za-z]/g, function (m) {
+      return ISO_START + m + ISO_END;
+    });
+
+    var html = escapeHtml(s)
+      .replace(/\u0001/g, '<bdi class="code">')
+      .replace(/\u0002/g, '</bdi>');
+
+    html = html.replace(/\*\*(.+?)\*\*/g, '<b><bdi>$1</bdi></b>');
+
+    /* Note references: ^1, ^2 ... */
+    /* The space before the box becomes a non-breaking space, and the box is */
+    /* inline text (not a <button>), so it never drops onto a line of its own: */
+    /* it always wraps together with the word before it. */
+    html = html.replace(/\s*\^(\d+)/g, function (m, n) {
+      return '\u00a0<span class="ref" role="button" tabindex="0" data-note="' + n + '" aria-label="\u05d4\u05e2\u05e8\u05d4 ' + n +
+          '">' + n + '</span>';
+    });
+
+    html = html.replace(/\u0003(.+?)\u0004/g, function (m, id) {
+      var cls = findPage(id) ? 'link' : 'link missing';
+      return '<a class="' + cls + '" data-go="' + id + '"><bdi>' + id + '</bdi></a>';
+    });
+
+    return html;
+  }
+
+  /* ---------------- Rendering ---------------- */
+
+  function renderTabs() {
+    els.tabs.innerHTML = BOOK.tabs.map(function (t) {
+      var disabled = tabHasPages(t.id) ? '' : ' disabled';
+      return '<button class="tab" data-tab="' + t.id + '"' + disabled + '>' + t.name + '</button>';
+    }).join('');
+  }
+
+  function renderItemBody(item) {
+    if (typeof item === 'string') return format(item);
+
+    var html = format(item.text || '');
+
+    if (item.sub) {
+      var letters = ('\u05d0\u05d1\u05d2\u05d3\u05d4\u05d5\u05d6\u05d7\u05d8\u05d9\u05db\u05dc\u05de\u05e0\u05e1\u05e2\u05e4\u05e6\u05e7' +
+          '\u05e8\u05e9\u05ea');
+      html += '<ul class="sub">' + item.sub.map(function (s, i) {
+        return '<li><b>' + letters[i] + '.</b> ' + format(s) + '</li>';
+      }).join('') + '</ul>';
+    }
+
+    if (item.table) {
+      html += '<table class="table"><thead><tr>' +
+        item.table.head.map(function (h) { return '<th>' + format(h) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        item.table.rows.map(function (row) {
+          return '<tr>' + row.map(function (c) { return '<td>' + format(c) + '</td>'; }).join('') + '</tr>';
+        }).join('') +
+        '</tbody></table>';
+    }
+
+    return html;
+  }
+
+  function renderBlock(block, b, pageTicks) {
+    switch (block.type) {
+      case 'title':
+        /* The top bar already shows this page's header: don't repeat it */
+        if (current && block.text === current.header) return '';
+        return '<h1 class="title">' + format(block.text) + '</h1>';
+
+      case 'heading':
+        return '<h2 class="heading">' + format(block.text) + ':</h2>';
+
+      case 'text':
+        return '<p class="text">' + format(block.text) + '</p>';
+
+      case 'end':
+        return '<p class="end">- \u05e1\u05d5\u05e3 \u05d1\u05d3"\u05d7 -</p>';
+
+      case 'list':
+        /* Only steps to carry out are ticked; notes and lists marked */
+        /* check: false (reference lists, e.g. required equipment) are read only */
+        var tickable = !block.notes && block.check !== false;
+        var cls = 'list' + (block.columns === 2 ? ' columns-2' : '') +
+          (block.notes ? ' notes' : tickable ? '' : ' reference');
+        return '<ol class="' + cls + '">' + block.items.map(function (item, i) {
+          var key = b + '.' + i;
+          var done = tickable && pageTicks[key];
+          return '<li class="item' + (done ? ' done' : '') + '"' +
+            (tickable ? ' data-key="' + key + '"' : '') + '>' +
+            /* A ticked step keeps its number (shown with a \u2713), so the crew */
+            /* can still say "we're at step 3" */
+            '<span class="item-num">' + (i + 1) + '</span>' +
+            '<div class="item-body">' + renderItemBody(item) + '</div>' +
+            '</li>';
+        }).join('') + '</ol>';
+
+      default:
+        return '';
+    }
+  }
+
+  /* target: { heading: n } or { note: n } to scroll to; scroll: a saved position */
+  function renderPage(page, target, scroll) {
+    if (current !== page) hideUndo();
+    current = page;
+    document.body.dataset.tab = page.tab;
+    var pageTicks = ticks[page.id] || {};
+
+    els.header.textContent = page.header || BOOK.title;
+    els.label.textContent = pageLabel(page);
+
+    els.page.innerHTML = '<div class="page-inner">' +
+      page.blocks.map(function (block, b) { return renderBlock(block, b, pageTicks); }).join('') +
+      '</div>';
+
+    /* "\u05d4\u05de\u05e9\u05da" stays inside the current colour tab; "\u05d7\u05d6\u05d5\u05e8" needs somewhere to go back to */
+    var pages = tabPages(page.tab);
+    els.next.disabled = pages.indexOf(page) >= pages.length - 1;
+    els.back.disabled = depth <= 0;
+    updateResetButton();
+
+    markActiveTab(page.tab);
+
+    fitPage();
+
+    target = target || {};
+    var el = null;
+    if (target.heading != null) {
+      el = els.page.querySelectorAll('.heading')[target.heading];
+      if (el) el.scrollIntoView();
+    } else if (target.note != null) {
+      var notes = els.page.querySelector('.list.notes');
+      el = notes && notes.children[target.note - 1];
+      if (el) {
+        el.scrollIntoView({ block: 'center' });
+        el.classList.add('flash'); /* briefly highlights the note that was tapped */
+      }
+    }
+    if (!el) els.page.scrollTop = scroll || 0;
+  }
+
+  /* "\u05e0\u05e7\u05d4 \u05e1\u05d9\u05de\u05d5\u05e0\u05d9\u05dd" appears only while something on the page is ticked */
+  function updateResetButton() {
+    var t = current && ticks[current.id];
+    els.reset.hidden = !(t && Object.keys(t).some(function (k) { return t[k]; }));
+  }
+
+  /* Table of contents (\u2630): the headings of the current tab only. */
+  /* Other colours are reached only from the tabs at the top. */
+  function showToc() {
+    if (!current) return;
+    var tab = findTab(current.tab);
+    var html = '<h2>\u05ea\u05d5\u05db\u05df \u05e2\u05e0\u05d9\u05d9\u05e0\u05d9\u05dd \u2014 ' + tab.name + '</h2>';
+
+    tabPages(current.tab).forEach(function (p) {
+      var h = 0;
+      p.blocks.forEach(function (block) {
+        if (block.type !== 'heading') return;
+        var here = p === current ? ' current' : '';
+        html += '<button class="toc-entry' + here + '" data-go="' + p.id + '/h' + h + '">' +
+          '<span>' + format(block.text) + '</span>' +
+          '<span class="toc-page"><bdi>' + p.id + '</bdi></span></button>';
+        h++;
+      });
+    });
+
+    openSheet(html);
+  }
+
+  /* The pages of one colour tab, in order */
+  function tabPages(tabId) {
+    return BOOK.pages.filter(function (p) { return p.tab === tabId; });
+  }
+
+  /* Makes the whole page fit the screen without scrolling, like a page of the */
+  /* booklet: shrinks the text step by step until nothing overflows. */
+  /* (On a wide screen the page is in two columns, see app.css.) */
+  /* The text never gets smaller than MIN_TEXT_PX; if the page still doesn't */
+  /* fit at that size (phone, tablet on its side), the page scrolls instead. */
+  var MIN_TEXT_PX = 15;
+
+  function fitPage() {
+    var el = els.page;
+    var fit = 1;
+    el.classList.remove('one-column');
+    el.style.setProperty('--fit', fit);
+    var basePx = parseFloat(getComputedStyle(el).fontSize);
+    var minFit = Math.min(1, MIN_TEXT_PX / basePx);
+    while (el.scrollHeight > el.clientHeight + 1 && fit - 0.03 >= minFit) {
+      fit = Math.round((fit - 0.03) * 100) / 100;
+      el.style.setProperty('--fit', fit);
+    }
+    /* Still doesn't fit at the smallest size: smaller text gains nothing, */
+    /* so keep the full size and let the page scroll. In one column, so the */
+    /* page reads straight down (two columns would mean scrolling down the */
+    /* first, then back up for the second). */
+    if (el.scrollHeight > el.clientHeight + 1) {
+      el.classList.add('one-column');
+      el.style.setProperty('--fit', 1);
+    }
+  }
+
+  function markActiveTab(tabId) {
+    Array.prototype.forEach.call(els.tabs.children, function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+  }
+
+  /* ---------------- Notes pop-up ---------------- */
+
+  /* Finds note n of the given tab: the n-th item of the list marked notes: true */
+  function findNote(tabId, n) {
+    for (var p = 0; p < BOOK.pages.length; p++) {
+      var page = BOOK.pages[p];
+      if (page.tab !== tabId) continue;
+      for (var b = 0; b < page.blocks.length; b++) {
+        var block = page.blocks[b];
+        if (block.type === 'list' && block.notes && block.items[n - 1]) {
+          return { page: page, item: block.items[n - 1] };
+        }
+      }
+    }
+    return null;
+  }
+
+  /* A boxed note number opens the notes page of this tab, at that note */
+  function showNote(n) {
+    var note = current && findNote(current.tab, n);
+    if (note) go(note.page.id + '/n' + n);
+  }
+
+  function openSheet(html) {
+    els.sheetBody.innerHTML = html;
+    resetSheetDrag();
+    els.sheet.hidden = false;
+    els.sheetCard.scrollTop = 0;
+  }
+
+  function closeSheet() {
+    els.sheet.hidden = true;
+    resetSheetDrag();
+  }
+
+  /* Undoes what a swipe-down left on the sheet (its offset, the faded backdrop) */
+  function resetSheetDrag() {
+    els.sheetCard.style.transition = '';
+    els.sheetCard.style.transform = '';
+    els.sheet.style.backgroundColor = '';
+  }
+
+  /* ---------------- Navigation ---------------- */
+
+  /* How many pages back "\u05d7\u05d6\u05d5\u05e8" can go (0 = this is the first page opened) */
+  var depth = 0;
+  /* The pages "\u05d7\u05d6\u05d5\u05e8" steps back through, oldest first, ending with the page */
+  /* showing. Saved in every history entry. null for entries saved by an older */
+  /* version of the app, which didn't keep it. */
+  var trail = null;
+  /* Where to go once history.go() lands on an earlier page (e.g. one of its headings) */
+  var pendingAddress = null;
+
+  function currentAddress() {
+    return decodeURIComponent(location.hash.slice(1));
+  }
+
+  /* Reads depth and trail back from a history entry */
+  function restoreHistoryState(state) {
+    depth = (state && state.depth) || 0;
+    trail = (state && state.trail) || null;
+  }
+
+  /* Opens a page and adds it to the history */
+  function go(address) {
+    var id = address.split('/')[0];
+    if (id && !findPage(id)) {
+      openSheet('<h2><bdi>' + escapeHtml(id) + ('</bdi></h2><p>\u05d4\u05e2\u05de\u05d5\u05d3 \u05d4\u05d6\u05d4 \u05e2\u05d3\u05d9\u05d9' +
+          '\u05df \u05dc\u05d0 \u05d4\u05d5\u05db\u05e0\u05e1 \u05dc\u05d0\u05e4\u05dc\u05d9\u05e7\u05e6\u05d9\u05d4.</p>'));
+      return;
+    }
+    closeSheet();
+    /* Same page as the one showing (its tab, a heading of this page in the */
+    /* table of contents, a note on the notes page): move within the page */
+    /* without a new history entry. Otherwise "\u05d7\u05d6\u05d5\u05e8" would appear and only */
+    /* lead back to this same page. */
+    if (id === currentAddress().split('/')[0]) {
+      history.replaceState(history.state, '', '#' + address);
+      show(address);
+      return;
+    }
+    /* A page already on the way here (the previous page, swiping or the table */
+    /* of contents back to an earlier one): step back through the history to */
+    /* it instead of adding it again. Otherwise "\u05d7\u05d6\u05d5\u05e8" would show on the first */
+    /* page and lead forward to the page just left. */
+    var earlier = trail ? trail.lastIndexOf(id) : -1;
+    if (earlier >= 0) {
+      /* A heading or note is shown where asked; a plain page returns to its spot */
+      pendingAddress = address.indexOf('/') >= 0 ? address : null;
+      history.go(earlier - (trail.length - 1));
+      return;
+    }
+    /* Remember where this page was scrolled to, for when "\u05d7\u05d6\u05d5\u05e8" returns here */
+    history.replaceState({ depth: depth, trail: trail, scroll: els.page.scrollTop }, '', location.hash);
+    depth++;
+    trail = trail && trail.concat(id);
+    history.pushState({ depth: depth, trail: trail }, '', '#' + address);
+    show(address);
+  }
+
+  /* Shows the page in an address: "\u05dc-1", "\u05dc-1/h2" (heading) or "\u05dc-3/n2" (note) */
+  function show(address, scroll) {
+    var parts = address.split('/');
+    var page = findPage(parts[0]);
+    if (!page) return false;
+    var kind = parts[1] && parts[1][0];
+    var n = parts[1] ? parseInt(parts[1].slice(1), 10) : null;
+    var target = kind === 'h' ? { heading: n } : kind === 'n' ? { note: n } : null;
+    renderPage(page, target, scroll);
+    return true;
+  }
+
+  /* "\u05d7\u05d6\u05d5\u05e8" and the Android back button land here, as does editing the address */
+  window.addEventListener('popstate', function (e) {
+    closeSheet();
+    restoreHistoryState(e.state);
+    if (pendingAddress) {
+      var asked = pendingAddress;
+      pendingAddress = null;
+      history.replaceState(history.state, '', '#' + asked);
+      show(asked);
+      return;
+    }
+    /* Returning to a page: back to the same spot, without highlighting the note again */
+    var address = currentAddress();
+    if (e.state && e.state.scroll != null) address = address.split('/')[0];
+    show(address, e.state && e.state.scroll);
+  });
+
+  function back() {
+    if (depth > 0) history.back();
+  }
+
+  function start() {
+    restoreHistoryState(history.state);
+    var address = currentAddress();
+    if (findPage(address.split('/')[0])) {
+      /* Opened at this page (a link, or a history entry saved without a trail) */
+      if (!trail && depth === 0) {
+        trail = [address.split('/')[0]];
+        history.replaceState({ depth: 0, trail: trail, scroll: history.state && history.state.scroll }, '', location.hash);
+      }
+      show(address, history.state && history.state.scroll);
+      return;
+    }
+
+    /* No page in the address (first launch): open straight into the start tab */
+    var first = tabPages(BOOK.startTab)[0] || BOOK.pages[0];
+    depth = 0;
+    trail = [first.id];
+    history.replaceState({ depth: 0, trail: trail }, '', '#' + first.id);
+    renderPage(first);
+  }
+
+  function step(delta) {
+    if (!current) return;
+    var pages = tabPages(current.tab);
+    var target = pages[pages.indexOf(current) + delta];
+    if (target) go(target.id);
+  }
+
+  /* ---------------- Settings ---------------- */
+
+  /* The button shows the mode it switches to: \u263e by day, \u2600 at night */
+  function applyTheme(theme) {
+    var night = theme === 'night';
+    if (night) document.documentElement.dataset.theme = 'night';
+    else delete document.documentElement.dataset.theme;
+    els.night.textContent = night ? '\u2600' : '\u263e';
+    els.night.setAttribute('aria-label', night ? '\u05de\u05e6\u05d1 \u05d9\u05d5\u05dd' : '\u05de\u05e6\u05d1 \u05dc\u05d9\u05dc\u05d4');
+  }
+
+  applyTheme(storageGet('theme'));
+
+  /* ---------------- Events ---------------- */
+
+  document.addEventListener('click', function (e) {
+    var ref = e.target.closest('.ref');
+    if (ref) { showNote(parseInt(ref.dataset.note, 10)); return; }
+
+    var link = e.target.closest('[data-go]');
+    if (link) { go(link.dataset.go); return; }
+
+    var tab = e.target.closest('.tab');
+    if (tab && !tab.disabled) {
+      var first = BOOK.pages.find(function (p) { return p.tab === tab.dataset.tab; });
+      if (first) go(first.id);
+      return;
+    }
+
+    /* Tap a checklist item to tick / untick it */
+    var item = e.target.closest('.item[data-key]');
+    if (item && current) {
+      var pageTicks = ticks[current.id] = ticks[current.id] || {};
+      var key = item.dataset.key;
+      pageTicks[key] = !pageTicks[key];
+      item.classList.toggle('done', pageTicks[key]);
+      saveTicks();
+      updateResetButton();
+    }
+  });
+
+  /* Note boxes can also be opened from a keyboard */
+  document.addEventListener('keydown', function (e) {
+    var ref = e.target.closest && e.target.closest('.ref');
+    if (ref && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      showNote(parseInt(ref.dataset.note, 10));
+    }
+  });
+
+  els.back.addEventListener('click', back);
+  els.next.addEventListener('click', function () { step(1); });
+  els.home.addEventListener('click', showToc);
+
+  /* Shows the page's ticks without redrawing it, so it stays where it is */
+  /* instead of jumping back to the top */
+  function applyTicks() {
+    var t = (current && ticks[current.id]) || {};
+    els.page.querySelectorAll('.item[data-key]').forEach(function (item) {
+      item.classList.toggle('done', !!t[item.dataset.key]);
+    });
+    updateResetButton();
+  }
+
+  /* "\u05e0\u05e7\u05d4 \u05e1\u05d9\u05de\u05d5\u05e0\u05d9\u05dd" can be undone for a few seconds, so a slip of the finger */
+  /* mid-procedure doesn't lose the crew's place */
+  var UNDO_MS = 6000;
+  var undoState = null; /* { page, ticks, timer } */
+
+  function hideUndo() {
+    if (undoState) clearTimeout(undoState.timer);
+    undoState = null;
+    els.undo.hidden = true;
+  }
+
+  els.reset.addEventListener('click', function () {
+    if (!current) return;
+    hideUndo();
+    undoState = {
+      page: current,
+      ticks: ticks[current.id],
+      timer: setTimeout(hideUndo, UNDO_MS)
+    };
+    delete ticks[current.id];
+    saveTicks();
+    applyTicks();
+    els.undo.hidden = false;
+  });
+
+  els.undo.addEventListener('click', function () {
+    if (!undoState || undoState.page !== current) { hideUndo(); return; }
+    ticks[current.id] = undoState.ticks;
+    saveTicks();
+    hideUndo();
+    applyTicks();
+  });
+
+  els.night.addEventListener('click', function () {
+    var night = document.documentElement.dataset.theme !== 'night';
+    applyTheme(night ? 'night' : 'day');
+    storageSet('theme', night ? 'night' : 'day');
+  });
+
+
+  /* Escape closes it from a keyboard */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !els.sheet.hidden) closeSheet();
+  });
+  /* A tap on the dimmed area around the sheet closes it */
+  els.sheet.addEventListener('click', function (e) {
+    if (e.target === els.sheet) closeSheet();
+  });
+
+  /* Swipe the sheet down to close it. Only when its list is scrolled to the */
+  /* top: further down, swiping down scrolls the list back up as usual. */
+  /* The sheet follows the finger; let go past a third of its height (or */
+  /* with a quick flick) and it slides away, otherwise it springs back. */
+  var sheetDrag = null;
+  els.sheetCard.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1 || els.sheetCard.scrollTop > 0) { sheetDrag = null; return; }
+    var t = e.touches[0];
+    sheetDrag = { x: t.clientX, y: t.clientY, dy: 0, active: false, lastY: t.clientY, lastTime: e.timeStamp, speed: 0 };
+  }, { passive: true });
+
+  els.sheetCard.addEventListener('touchmove', function (e) {
+    if (!sheetDrag) return;
+    var t = e.touches[0];
+    var dx = t.clientX - sheetDrag.x;
+    var dy = t.clientY - sheetDrag.y;
+    if (!sheetDrag.active) {
+      /* Decide once whether this is a swipe down or a normal scroll / sideways move */
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      if (dy <= 0 || Math.abs(dy) < Math.abs(dx) || els.sheetCard.scrollTop > 0) { sheetDrag = null; return; }
+      sheetDrag.active = true;
+      els.sheetCard.style.transition = 'none';
+    }
+    e.preventDefault(); /* no scrolling or pull-to-refresh while the sheet is dragged */
+    sheetDrag.dy = Math.max(0, dy);
+    var dt = e.timeStamp - sheetDrag.lastTime;
+    if (dt > 0) sheetDrag.speed = (t.clientY - sheetDrag.lastY) / dt;
+    sheetDrag.lastY = t.clientY;
+    sheetDrag.lastTime = e.timeStamp;
+    els.sheetCard.style.transform = 'translateY(' + sheetDrag.dy + 'px)';
+    var fade = 1 - Math.min(1, sheetDrag.dy / els.sheetCard.offsetHeight);
+    els.sheet.style.backgroundColor = 'rgba(0, 0, 0, ' + (0.45 * fade).toFixed(3) + ')';
+  }, { passive: false });
+
+  function endSheetDrag() {
+    var drag = sheetDrag;
+    sheetDrag = null;
+    if (!drag || !drag.active) return;
+    var height = els.sheetCard.offsetHeight;
+    var away = drag.dy > height / 3 || (drag.speed > 0.5 && drag.dy > 30);
+    els.sheetCard.style.transition = 'transform 0.2s ease-out';
+    els.sheet.style.transition = 'background-color 0.2s ease-out';
+    if (away) {
+      els.sheetCard.style.transform = 'translateY(' + height + 'px)';
+      els.sheet.style.backgroundColor = 'rgba(0, 0, 0, 0)';
+      setTimeout(function () { els.sheet.style.transition = ''; closeSheet(); }, 200);
+    } else {
+      els.sheetCard.style.transform = '';
+      els.sheet.style.backgroundColor = '';
+      setTimeout(function () { els.sheet.style.transition = ''; els.sheetCard.style.transition = ''; }, 200);
+    }
+  }
+  els.sheetCard.addEventListener('touchend', endSheetDrag);
+  els.sheetCard.addEventListener('touchcancel', endSheetDrag);
+
+  /* Swipe between pages. As in a Hebrew book, the next page is on the left: */
+  /* swipe right = next page, swipe left = previous page. */
+  var touchStart = null;
+  els.page.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { touchStart = null; return; }
+    touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+
+  els.page.addEventListener('touchend', function (e) {
+    if (!touchStart || !current) return;
+    var dx = e.changedTouches[0].clientX - touchStart.x;
+    var dy = e.changedTouches[0].clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) > 80 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      step(dx > 0 ? 1 : -1);
+    }
+  });
+
+
+  /* Re-fit when the screen size changes (rotating the tablet) */
+  var resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(fitPage, 100);
+  });
+
+  /* ---------------- Keep the screen on ---------------- */
+
+  /* The screen never turns off while the app is open, however long it goes */
+  /* without a tap: */
+  /* - Android app: set natively when the app starts */
+  /* (native/android/MainActivity.java); the KeepAwake plugin below asks too. */
+  /* - Browsers: the Wake Lock API. The browser drops it whenever the app is */
+  /* hidden, so it is asked for again each time the app comes back. */
+  /* - iPhone / iPad: also a tiny silent video (js/awake-video.js) playing in a */
+  /* loop, out of sight. Before iOS 18.4 the Wake Lock does nothing in an app */
+  /* added to the home screen, but iOS never sleeps while a video plays. */
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    /* iPads report themselves as a Mac; a Mac has no touch screen */
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+  var wakeLock = null; /* the lock, or 'asking' while a request is on its way */
+  var awakeVideo = null;
+
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock) return;
+    wakeLock = 'asking';
+    navigator.wakeLock.request('screen').then(function (lock) {
+      wakeLock = lock;
+      lock.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {
+      wakeLock = null; /* not allowed right now: asked again on the next tap */
+    });
+  }
+
+  function playAwakeVideo() {
+    if (!awakeVideo) {
+      awakeVideo = document.createElement('video');
+      awakeVideo.className = 'awake-video';
+      awakeVideo.muted = true;
+      awakeVideo.loop = true;
+      awakeVideo.playsInline = true;
+      /* iOS also needs these as attributes to play inline without sound */
+      awakeVideo.setAttribute('muted', '');
+      awakeVideo.setAttribute('playsinline', '');
+      awakeVideo.setAttribute('aria-hidden', 'true');
+      awakeVideo.src = AWAKE_VIDEO;
+      document.body.appendChild(awakeVideo);
+    }
+    if (awakeVideo.paused) {
+      awakeVideo.play().catch(function () {
+        /* not allowed yet (e.g. Low Power Mode): tried again on the next tap */
+      });
+    }
+  }
+
+  function keepScreenOn() {
+    if (document.visibilityState !== 'visible') return;
+    if (IS_IOS) playAwakeVideo();
+    requestWakeLock();
+  }
+
+  if (!window.Capacitor) {
+    keepScreenOn();
+    document.addEventListener('visibilitychange', keepScreenOn);
+    /* Some browsers only allow these after a tap */
+    document.addEventListener('click', keepScreenOn);
+  }
+
+  /* ---------------- Android app ---------------- */
+
+  /* Back button: close an open pop-up first, otherwise go back a page */
+  /* (same as "\u05d7\u05d6\u05d5\u05e8"). Returns false when there is nothing to go back to, and */
+  /* the app then closes. Also called by the plain Android app built in */
+  /* Android Studio (android-studio/MainActivity.java). */
+  window.bdolachBack = function () {
+    if (!els.sheet.hidden) closeSheet();
+    else if (depth > 0) history.back();
+    else return false;
+    return true;
+  };
+
+  /* Inside the Android app, Capacitor's JavaScript (js/capacitor.js, copied in */
+  /* when the APK is built) gives access to the native plugins. */
+  function initAndroid() {
+    var cap = window.Capacitor;
+    if (!cap || !cap.registerPlugin) return;
+
+    cap.registerPlugin('KeepAwake').keepAwake();
+
+    var app = cap.registerPlugin('App');
+    app.addListener('backButton', function () {
+      if (!window.bdolachBack()) app.exitApp();
+    });
+  }
+
+  if (window.Capacitor) {
+    var capScript = document.createElement('script');
+    capScript.src = 'js/capacitor.js';
+    capScript.onload = initAndroid;
+    document.head.appendChild(capScript);
+  }
+
+  /* Offline support when opened from a website (iPhone / browser). */
+  /* Skipped inside the Android app, which already has every file. */
+  if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* app still works online */ });
+  }
+
+  renderTabs();
+  start();
+})();
+
+</script>
+</body>
+</html>
