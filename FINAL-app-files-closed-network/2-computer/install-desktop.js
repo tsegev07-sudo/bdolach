@@ -3,8 +3,8 @@
  * and in the Start menu that opens it in its own window (Chrome or Edge, with
  * no tabs or address bar), with the app's own icon.
  *
- * Put this file in the same folder as index.html (the app, from the PDF
- * 2-index.html.pdf). Then open a command prompt in that folder and type
+ * Put this file in the same folder as index.html (the app). Then open a
+ * command prompt in that folder and type
  * node install-desktop.js and press Enter.
  * After a new index.html comes in, put it in that folder and run this again.
  *
@@ -43,13 +43,13 @@ function readApp() {
     fail('index.html is not in ' + __dirname + '. Put it next to install-desktop.js.');
   }
   var html = fs.readFileSync(source, 'utf8');
-  /* The two lines copied from the top of the PDF, if they are still there */
+  /* Anything above <!doctype html> is left out (e.g. lines pasted in by mistake) */
   var start = html.search(/<!doctype html>/i);
   if (start < 0 || html.indexOf('bdolachBack') < 0) {
-    fail('index.html is not the app. Paste the whole of 2-index.html.pdf into it.');
+    fail('index.html next to this file is not the app. Use the index.html that came with it.');
   }
   if (start > 0) {
-    console.log('(Left out the lines above <!doctype html> that came from the PDF.)');
+    console.log('(Left out the lines above <!doctype html>.)');
     html = html.slice(start);
   }
   return html;
