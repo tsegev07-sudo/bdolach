@@ -12,7 +12,9 @@
  * The app and its icon are copied to the folder Bdolach inside %LOCALAPPDATA%.
  * To remove the app, delete that folder and the two icons.
  *
- * With --dry-run at the end it only shows what it would do.
+ * With --dry-run at the end it only shows what it would do, and changes nothing.
+ * With --no-shortcuts it copies the app and makes its icon, but adds no icons
+ * to the desktop or the Start menu (used to test it on a computer without Windows).
  */
 'use strict';
 
@@ -26,6 +28,7 @@ var childProcess = require('child_process');
 /* (A Windows file name can't hold the " used elsewhere, so gershayim instead.) */
 var NAME = String.fromCharCode(0x5d1, 0x5d3, 0x5f4, 0x5d7, 0x20, 0x5e1, 0x5d5, 0x5e4, 0x5d4);
 var DRY_RUN = process.argv.indexOf('--dry-run') >= 0;
+var NO_SHORTCUTS = process.argv.indexOf('--no-shortcuts') >= 0;
 
 function fail(message) {
   console.error('\nNot installed: ' + message + '\n');
@@ -256,7 +259,8 @@ var SHORTCUT_SCRIPT = '$shell = New-Object -ComObject WScript.Shell; ' +
 /* ---------------- Install ---------------- */
 
 function main() {
-  if (process.platform !== 'win32' && !DRY_RUN) fail('this is for the Windows computer.');
+  var windows = process.platform === 'win32';
+  if (!windows && !DRY_RUN && !NO_SHORTCUTS) fail('this is for the Windows computer.');
   var appData = process.env.LOCALAPPDATA;
   if (!appData) fail('LOCALAPPDATA is not set.');
 
@@ -267,11 +271,8 @@ function main() {
   var home = path.join(appData, 'Bdolach');
   var page = path.join(home, 'index.html');
   var icon = path.join(home, 'icon.ico');
-  fs.mkdirSync(home, { recursive: true });
-  fs.writeFileSync(page, html, 'utf8');
-  fs.writeFileSync(icon, ico([256, 48, 32, 16]));
-  console.log('App copied to ' + page);
-  console.log('Icon made: ' + icon);
+  /* The icon is drawn even in a dry run, so a drawing problem shows up there too */
+  var iconData = ico([256, 48, 32, 16]);
 
   var env = Object.assign({}, process.env, {
     BD_NAME: NAME,
@@ -281,9 +282,22 @@ function main() {
     BD_HOME: home
   });
   if (DRY_RUN) {
-    console.log('\n(dry run) Would run PowerShell with:');
+    console.log('(dry run: nothing is changed)');
+    console.log('Would copy the app to ' + page + ' (' + html.length + ' characters)');
+    console.log('Would make the icon ' + icon + ' (' + iconData.length + ' bytes)');
+    console.log('\nWould run PowerShell with:');
     ['BD_NAME', 'BD_BROWSER', 'BD_ARGS', 'BD_ICON', 'BD_HOME'].forEach(function (k) { console.log(k + ' = ' + env[k]); });
     console.log(SHORTCUT_SCRIPT);
+    return;
+  }
+
+  fs.mkdirSync(home, { recursive: true });
+  fs.writeFileSync(page, html, 'utf8');
+  fs.writeFileSync(icon, iconData);
+  console.log('App copied to ' + page);
+  console.log('Icon made: ' + icon);
+  if (NO_SHORTCUTS) {
+    console.log('(--no-shortcuts: no icons added to the desktop or the Start menu)');
     return;
   }
   var result = childProcess.spawnSync('powershell.exe',

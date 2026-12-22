@@ -99,6 +99,8 @@ jobs:
           mkdir -p desktop-test/pf/Google/Chrome/Application
           touch desktop-test/pf/Google/Chrome/Application/chrome.exe
           (cd desktop-test/app && LOCALAPPDATA=$PWD/../local ProgramFiles=$PWD/../pf node install-desktop.js --dry-run)
+          test ! -e desktop-test/local || { echo 'the dry run changed files'; exit 1; }
+          (cd desktop-test/app && LOCALAPPDATA=$PWD/../local ProgramFiles=$PWD/../pf node install-desktop.js --no-shortcuts)
           cmp desktop-test/app/index.html desktop-test/local/Bdolach/index.html
           python3 -c "
           import struct, sys
