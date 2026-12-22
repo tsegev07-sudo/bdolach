@@ -147,7 +147,7 @@ jobs:
           arch: x86_64
           profile: pixel_tablet
           disable-animations: true
-          script: bash android-studio/emulator-test.sh proj/app/build/outputs/apk/debug/app-debug.apk proj/app/src/main/assets/index.html
+          script: bash android-studio/emulator-test.sh proj/app/build/outputs/apk/debug/app-debug.apk
 
       - uses: actions/upload-artifact@v4
         if: always()

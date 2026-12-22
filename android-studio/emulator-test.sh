@@ -4,7 +4,6 @@
 # Not part of what goes to the closed network.
 set -uo pipefail
 APK=$1
-HTML=${2:-}
 APP=com.bdolach.sufa
 fail() { echo "FAIL: $*"; exit 1; }
 
@@ -24,10 +23,23 @@ screen() { # the screen's accessibility tree (includes the page's text)
   return 1
 }
 
+# The slow emulator sometimes shows "<some app> isn't responding" over
+# everything: answer "Wait" and bring the app back to the front
+clear_popup() {
+  if screen 2>/dev/null | grep -q "isn't responding"; then
+    echo "(closing an Android pop-up: $(screen 2>/dev/null | grep -o 'text="[^"]*responding"' | head -1))"
+    tap_label 'Wait' || adb shell input keyevent KEYCODE_BACK
+    sleep 2
+    adb shell am start -n $APP/.MainActivity > /dev/null
+    sleep 3
+  fi
+}
+
 # Waits up to about 60 seconds for text $1 on the screen
 wait_for() {
   local i
   for i in $(seq 1 12); do
+    clear_popup
     screen 2>/dev/null | grep -q "$1" && return 0
     sleep 5
   done
@@ -87,22 +99,3 @@ echo "OK: back on the first page leaves the app"
 
 echo "All checks passed."
 
-# ---- Backup version: the same index.html opened in the tablet's browser, with
-# no app installed. Only reported (NOTE lines), never fails the test.
-if [ -n "$HTML" ]; then
-  echo "Browsers on this emulator:"
-  adb shell pm list packages | grep -iE "chrome|browser|webview" | sed 's/^/  /'
-  # skip Chrome's first-run welcome screens
-  adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
-  adb shell am set-debug-app --persistent com.android.chrome > /dev/null 2>&1
-  adb push "$HTML" /sdcard/Download/index.html > /dev/null
-  adb shell am start -W -a android.intent.action.VIEW -d file:///sdcard/Download/index.html -t text/html
-  if wait_for 'על הקרקע'; then
-    echo "NOTE: browser version: the checklist opens from the Download folder"
-  else
-    echo "NOTE: browser version: the checklist did not show"
-  fi
-  adb exec-out screencap -p > shot-4-browser.png
-  screen | grep -o 'text="[^"]\+"' | head -12
-  adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -1
-fi
