@@ -197,12 +197,16 @@
         return '<p class="end">- סוף בד"ח -</p>';
 
       case 'list':
-        var cls = 'list' + (block.columns === 2 ? ' columns-2' : '') + (block.notes ? ' notes' : '');
+        // Only steps to carry out are ticked; notes and lists marked
+        // check: false (reference lists, e.g. required equipment) are read only
+        var tickable = !block.notes && block.check !== false;
+        var cls = 'list' + (block.columns === 2 ? ' columns-2' : '') +
+          (block.notes ? ' notes' : tickable ? '' : ' reference');
         return '<ol class="' + cls + '">' + block.items.map(function (item, i) {
           var key = b + '.' + i;
-          var done = !block.notes && pageTicks[key];
+          var done = tickable && pageTicks[key];
           return '<li class="item' + (done ? ' done' : '') + '"' +
-            (block.notes ? '' : ' data-key="' + key + '"') + '>' +
+            (tickable ? ' data-key="' + key + '"' : '') + '>' +
             // A ticked step keeps its number (shown with a ✓), so the crew
             // can still say "we're at step 3"
             '<span class="item-num">' + (i + 1) + '</span>' +

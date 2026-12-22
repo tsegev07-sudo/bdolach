@@ -234,17 +234,22 @@ function ico(sizes) {
 /* ---------------- Shortcuts (made by Windows PowerShell) ---------------- */
 /* Plain commands; the names and paths are passed in BD_... settings. */
 
-/* One line, statements separated by ";", for PowerShell's -Command */
+/* One line, statements separated by ";", for PowerShell's -Command. */
+/* WScript.Shell can't save a shortcut under a Hebrew file name, so each one is */
+/* saved as Bdolach.lnk first and then renamed to the app's name. */
 var SHORTCUT_SCRIPT = '$shell = New-Object -ComObject WScript.Shell; ' +
   "foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) { " + [
+    "$plain = Join-Path $folder 'Bdolach.lnk'",
     "$link = Join-Path $folder ($env:BD_NAME + '.lnk')",
-    '$s = $shell.CreateShortcut($link)',
+    '$s = $shell.CreateShortcut($plain)',
     '$s.TargetPath = $env:BD_BROWSER',
     '$s.Arguments = $env:BD_ARGS',
     '$s.IconLocation = $env:BD_ICON',
     '$s.WorkingDirectory = $env:BD_HOME',
-    '$s.Description = $env:BD_NAME',
+    "$s.Description = 'Bdolach'",
     '$s.Save()',
+    'Move-Item -LiteralPath $plain -Destination $link -Force',
+    "if (-not (Test-Path -LiteralPath $link)) { throw ('Could not make ' + $link) }",
     'Write-Output $link'
   ].join('; ') + ' }';
 

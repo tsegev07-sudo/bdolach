@@ -11,6 +11,8 @@
  *   { type: 'list',    items: [ ... ] }                   numbered checklist (1, 2, 3...)
  *       columns: 2      -> show the list in two columns
  *       notes: true     -> this list holds the notes that ^1, ^2... point to
+ *       check: false    -> a list to read, not to tick (e.g. required equipment).
+ *                          Lists are tickable unless they have one of these two.
  *   { type: 'text',    text: '...' }                      plain paragraph
  *   { type: 'end' }                                       "- סוף בד"ח -"
  *
@@ -139,6 +141,7 @@ BOOK.addPages('white', [
       {
         type: 'list',
         columns: 2,
+        check: false,
         items: [
           'ANTI ICE + PROBEHEAT.',
           'מכשיר רדיו אחד.',

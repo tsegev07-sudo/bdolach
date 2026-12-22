@@ -4,12 +4,34 @@
 # Not part of what goes to the closed network.
 set -uo pipefail
 APK=$1
+HTML=${2:-}
 APP=com.bdolach.sufa
 fail() { echo "FAIL: $*"; exit 1; }
 
 screen() { # the screen's accessibility tree (includes the page's text)
-  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
-  adb shell cat /sdcard/ui.xml
+  # uiautomator sometimes can't read a screen that is still settling: try again
+  local out i
+  for i in 1 2 3 4 5 6; do
+    adb shell rm -f /sdcard/ui.xml
+    out=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1)
+    if adb shell cat /sdcard/ui.xml 2>/dev/null | grep -q '<node'; then
+      adb shell cat /sdcard/ui.xml
+      return 0
+    fi
+    sleep 3
+  done
+  echo "(couldn't read the screen: $out)" >&2
+  return 1
+}
+
+# Waits up to about 60 seconds for text $1 on the screen
+wait_for() {
+  local i
+  for i in $(seq 1 12); do
+    screen 2>/dev/null | grep -q "$1" && return 0
+    sleep 5
+  done
+  return 1
 }
 in_front() { adb shell dumpsys activity activities | grep -E "ResumedActivity|topResumedActivity" | grep -q "$APP"; }
 tap_label() { # taps the element whose text or label is $1
@@ -22,12 +44,13 @@ tap_label() { # taps the element whose text or label is $1
 
 adb install -r "$APK" || fail "install"
 adb shell am start -W -n $APP/.MainActivity
-sleep 8
+found=yes
+wait_for 'על הקרקע' || found=no
 adb exec-out screencap -p > shot-1-start.png
 
 ui=$(screen)
 echo "Text on screen:"; echo "$ui" | grep -o 'text="[^"]\+"' | head -25
-echo "$ui" | grep -q 'על הקרקע' || fail "the checklist's first page is not on screen"
+[ $found = yes ] || { adb shell dumpsys activity top | grep -E "ACTIVITY|mResumed" | head -3; fail "the checklist's first page is not on screen"; }
 echo "OK: the checklist shows, in Hebrew"
 
 adb shell dumpsys window windows | grep -q KEEP_SCREEN_ON || fail "screen is not kept on"
@@ -38,12 +61,11 @@ echo "OK: no JavaScript errors"
 
 # Next page, then back: should return to page 1 and stay in the app
 if tap_label 'המשך'; then
-  sleep 2
+  wait_for 'ל - 2' || fail "המשך did not open page 2"
   adb exec-out screencap -p > shot-2-next-page.png
-  screen | grep -q 'ל - 2' || fail "המשך did not open page 2"
   adb shell input keyevent KEYCODE_BACK; sleep 2
   in_front || fail "back on page 2 left the app"
-  screen | grep -q 'ל - 1' || fail "back on page 2 did not return to page 1"
+  wait_for 'ל - 1' || fail "back on page 2 did not return to page 1"
   echo "OK: back goes back a page"
 else
   echo "NOTE: couldn't find the המשך button to tap; skipped the page test"
@@ -54,7 +76,7 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1; sleep 3
 adb exec-out screencap -p > shot-3-turned.png
 in_front || fail "turning the tablet closed the app"
-screen | grep -q 'על הקרקע' || fail "page lost after turning"
+wait_for 'על הקרקע' || fail "page lost after turning"
 adb shell settings put system user_rotation 0; sleep 2
 echo "OK: turning the tablet keeps the page"
 
@@ -64,3 +86,23 @@ in_front && fail "back on the first page did not leave the app"
 echo "OK: back on the first page leaves the app"
 
 echo "All checks passed."
+
+# ---- Backup version: the same index.html opened in the tablet's browser, with
+# no app installed. Only reported (NOTE lines), never fails the test.
+if [ -n "$HTML" ]; then
+  echo "Browsers on this emulator:"
+  adb shell pm list packages | grep -iE "chrome|browser|webview" | sed 's/^/  /'
+  # skip Chrome's first-run welcome screens
+  adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+  adb shell am set-debug-app --persistent com.android.chrome > /dev/null 2>&1
+  adb push "$HTML" /sdcard/Download/index.html > /dev/null
+  adb shell am start -W -a android.intent.action.VIEW -d file:///sdcard/Download/index.html -t text/html
+  if wait_for 'על הקרקע'; then
+    echo "NOTE: browser version: the checklist opens from the Download folder"
+  else
+    echo "NOTE: browser version: the checklist did not show"
+  fi
+  adb exec-out screencap -p > shot-4-browser.png
+  screen | grep -o 'text="[^"]\+"' | head -12
+  adb shell dumpsys activity activities | grep -E "topResumedActivity" | head -1
+fi

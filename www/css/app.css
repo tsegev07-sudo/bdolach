@@ -305,9 +305,11 @@ button {
 
 .sub li { margin: 2px 0; }
 
-/* Note-only lists are not tickable */
-.list.notes .item { cursor: default; }
-.list.notes .item:active { background: none; }
+/* Notes and reference lists (check: false) are not tickable */
+.list.notes .item,
+.list.reference .item { cursor: default; }
+.list.notes .item:active,
+.list.reference .item:active { background: none; }
 
 /* ---------- Inline elements ---------- */
 /* Inline text, not a block, so it wraps together with the word before it */

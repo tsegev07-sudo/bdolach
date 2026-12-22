@@ -147,7 +147,7 @@ jobs:
           arch: x86_64
           profile: pixel_tablet
           disable-animations: true
-          script: bash android-studio/emulator-test.sh proj/app/build/outputs/apk/debug/app-debug.apk
+          script: bash android-studio/emulator-test.sh proj/app/build/outputs/apk/debug/app-debug.apk proj/app/src/main/assets/index.html
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -187,6 +187,8 @@ jobs:
           $name = -join [char[]](0x5d1, 0x5d3, 0x5f4, 0x5d7, 0x20, 0x5e1, 0x5d5, 0x5e4, 0x5d4)
           $shell = New-Object -ComObject WScript.Shell
           foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+            Write-Output "Shortcuts in ${folder}:"
+            Get-ChildItem -LiteralPath $folder -Filter '*.lnk' | ForEach-Object { Write-Output "  $($_.Name)" }
             $link = Join-Path $folder ($name + '.lnk')
             if (-not (Test-Path -LiteralPath $link)) { throw "No icon at $link" }
             $s = $shell.CreateShortcut($link)

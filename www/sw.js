@@ -5,7 +5,7 @@
  *
  * When you change any file, raise VERSION so devices download the new files.
  */
-var VERSION = 'v22';
+var VERSION = 'v23';
 var CACHE = 'bdolach-' + VERSION;
 
 var FILES = [
