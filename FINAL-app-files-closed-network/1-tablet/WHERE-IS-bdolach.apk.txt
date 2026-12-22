@@ -1,0 +1,6 @@
+﻿bdolach.apk - האפליקציה לטאבלט  /  the tablet app
+
+אם הקובץ לא נמצא כאן, הורד את הגרסה האחרונה מ:
+If it is not here, download the latest from:
+
+https://github.com/tsegev07-sudo/bdolach/releases/tag/apk

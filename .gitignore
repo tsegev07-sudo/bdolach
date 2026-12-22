@@ -7,3 +7,4 @@ www/js/capacitor.js
 # Built by tools/make-offline.py
 /dist/
 /FINAL-app-files-closed-network.zip
+/FINAL-app-files-closed-network/1-tablet/bdolach.apk
