@@ -9,6 +9,7 @@ it names (the steps are in the first PDF, made from android-studio/steps.html).
         1-steps.pdf                      how to build and install the app
         2-index.html.pdf                 the app itself, in one file
         3-MainActivity.java.pdf  ...     the Android Studio files (android-studio/)
+        8-install-desktop.js.pdf         the app as a program on the computer (desktop/)
         index.html                       the same app file, also usable as is
 
 Copying text out of a PDF can scramble Hebrew (right-to-left), breaks any
@@ -366,9 +367,11 @@ def find_chrome():
     return None
 
 
-# The PDFs, in the order they are used (see android-studio/steps.html)
-STUDIO_FILES = ['MainActivity.java', 'AndroidManifest.xml', 'strings.xml',
-                'ic_launcher_background.xml', 'ic_launcher_foreground.xml']
+# The PDFs after the app, in the order they are used (see android-studio/steps.html):
+# the Android Studio files, then the installer for the computer itself (desktop/)
+TEXT_FILES = ['android-studio/MainActivity.java', 'android-studio/AndroidManifest.xml',
+              'android-studio/strings.xml', 'android-studio/ic_launcher_background.xml',
+              'android-studio/ic_launcher_foreground.xml', 'desktop/install-desktop.js']
 
 
 def to_pdf(chrome, page, pdf):
@@ -381,8 +384,9 @@ def to_pdf(chrome, page, pdf):
 
 def main():
     files = [('index.html', build())]
-    for name in STUDIO_FILES:
-        text = (STUDIO / name).read_text(encoding='utf-8').rstrip('\n')
+    for rel in TEXT_FILES:
+        name = Path(rel).name
+        text = (ROOT / rel).read_text(encoding='utf-8').rstrip('\n')
         check(name, text)
         files.append((name, text))
 

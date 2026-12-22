@@ -21,6 +21,7 @@ www/                  ← the app itself (everything that goes into the APK)
 tools/make-offline.py           builds dist/bdolach-offline.html, the one-file version for closed networks
 tools/make-pdf-export.py        builds dist/closed-network/, PDFs for building the tablet app in Android Studio inside
 android-studio/                 the Android Studio files and steps that go into those PDFs
+desktop/install-desktop.js      makes the app a program on the closed computer (desktop and Start menu icon)
 .github/workflows/offline.yml   builds both on GitHub on every push
 .github/workflows/android-studio.yml   tests the PDFs: copies them back out, builds and runs the app
 icon/                           app icon: icon.png (1024×1024) + make-icons.py, which makes every size
@@ -99,6 +100,17 @@ The **Test Android Studio route** workflow (`.github/workflows/android-studio.ym
 it makes the PDFs, copies the text back out of them into a new Android project, builds the app, and runs it on an
 Android 15 tablet emulator (`android-studio/emulator-test.sh`: the page shows, screen kept on, back button, turning).
 Its artifact `bdolach-android-studio` has that APK and screenshots.
+
+### The app as a program on the closed computer
+
+`desktop/install-desktop.js` (the PDF `8-install-desktop.js.pdf`) is run once with Node.js on the Windows computer,
+next to `index.html`: `node install-desktop.js`. It copies the app to `%LOCALAPPDATA%\Bdolach`, draws the app's icon
+there as `icon.ico` (the sphere and paper plane, drawn in code, so no picture file has to go in), and makes a
+desktop and Start menu shortcut that opens the app in its own Chrome or Edge window (`--app=`). Running it again
+after a new `index.html` updates it. `--dry-run` shows what it would do without making shortcuts. The script has the
+same PDF-safe rules as the other files (written as plain ASCII, the Hebrew name built from character codes).
+The test workflow copies it out of its PDF and runs it as far as the shortcuts on Linux, and runs it for real on
+Windows (job `desktop-on-windows`): both shortcuts made, and the app's window opens from one.
 
 ## Changing the app icon
 

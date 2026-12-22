@@ -45,6 +45,11 @@ jobs:
                    ic_launcher_foreground.xml:res/drawable/ic_launcher_foreground.xml; do
             same android-studio/${f%%:*} $main/${f#*:}
           done
+          # The installer for the computer goes next to a copy of the app
+          mkdir -p desktop-test/app
+          cp $main/assets/index.html desktop-test/app/
+          copy 8-install-desktop.js.pdf desktop-test/app/install-desktop.js
+          same desktop/install-desktop.js desktop-test/app/install-desktop.js
           echo "All copies match their originals."
 
       # What Android Studio's "Empty Views Activity" project already has
@@ -85,6 +90,27 @@ jobs:
           </adaptive-icon>
           EOF
           done
+
+      # The real install makes Windows shortcuts; here it runs as far as that
+      # (app copied, icon drawn) with a stand-in Chrome
+      - name: Test the computer installer (copied from its PDF)
+        run: |
+          set -e
+          mkdir -p desktop-test/pf/Google/Chrome/Application
+          touch desktop-test/pf/Google/Chrome/Application/chrome.exe
+          (cd desktop-test/app && LOCALAPPDATA=$PWD/../local ProgramFiles=$PWD/../pf node install-desktop.js --dry-run)
+          cmp desktop-test/app/index.html desktop-test/local/Bdolach/index.html
+          python3 -c "
+          import struct, sys
+          d = open('desktop-test/local/Bdolach/icon.ico', 'rb').read()
+          reserved, kind, count = struct.unpack('<HHH', d[:6])
+          sizes = [d[6 + 16 * i] or 256 for i in range(count)]
+          assert (reserved, kind) == (0, 1) and sizes == [256, 48, 32, 16], sizes
+          for i in range(count):
+              size, offset = struct.unpack('<II', d[14 + 16 * i:22 + 16 * i])
+              assert d[offset:offset + 8] == bytes([137, 80, 78, 71, 13, 10, 26, 10])
+          print('icon.ico holds sizes', sizes)
+          "
 
       - uses: actions/setup-java@v4
         with:
@@ -129,5 +155,53 @@ jobs:
           name: bdolach-android-studio
           path: |
             proj/app/build/outputs/apk/debug/app-debug.apk
+            desktop-test/local/Bdolach/icon.ico
             shot-*.png
           retention-days: 30
+
+  # The computer installer (desktop/install-desktop.js), run for real on
+  # Windows: the job above checks that the copy from its PDF is the same file
+  desktop-on-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Writes dist/closed-network/index.html (the PDFs need a Chrome it
+      # doesn't look for on Windows, so they are skipped here)
+      - name: Make the app file
+        run: python tools/make-pdf-export.py
+
+      - name: Install it the way it's done on the closed computer
+        shell: cmd
+        run: |
+          mkdir "%RUNNER_TEMP%\setup"
+          copy dist\closed-network\index.html "%RUNNER_TEMP%\setup\"
+          copy desktop\install-desktop.js "%RUNNER_TEMP%\setup\"
+          cd /d "%RUNNER_TEMP%\setup"
+          node install-desktop.js
+
+      - name: Check the icons, then open the app from one
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $name = -join [char[]](0x5d1, 0x5d3, 0x5f4, 0x5d7, 0x20, 0x5e1, 0x5d5, 0x5e4, 0x5d4)
+          $shell = New-Object -ComObject WScript.Shell
+          foreach ($folder in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+            $link = Join-Path $folder ($name + '.lnk')
+            if (-not (Test-Path -LiteralPath $link)) { throw "No icon at $link" }
+            $s = $shell.CreateShortcut($link)
+            Write-Output "$link"
+            Write-Output " opens: $($s.TargetPath) $($s.Arguments)"
+            Write-Output " icon: $($s.IconLocation)"
+            if ($s.TargetPath -notlike '*\chrome.exe' -and $s.TargetPath -notlike '*\msedge.exe') { throw 'Not Chrome or Edge' }
+            if ($s.Arguments -notlike '--app=file:///*/Bdolach/index.html') { throw 'Wrong page' }
+            if (-not (Test-Path -LiteralPath ($s.IconLocation -replace ',0$', ''))) { throw 'Icon file missing' }
+          }
+          Start-Process -FilePath $s.TargetPath -ArgumentList $s.Arguments
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            $w = Get-Process chrome, msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like ('*' + $name.Substring(5) + '*') }
+            if ($w) { Write-Output "App window open: $($w[0].MainWindowTitle)"; exit 0 }
+          }
+          Get-Process chrome, msedge -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle } | ForEach-Object { Write-Output "Window: $($_.MainWindowTitle)" }
+          throw 'The app window did not open'

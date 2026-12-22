@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Building the tablet app in Android Studio</title>
+<title>Installing the app on the closed network</title>
 <!-- Printed into dist/closed-network/1-steps.pdf by tools/make-pdf-export.py -->
 <style>
   @page { size: A4; margin: 16mm 16mm 14mm; }
@@ -26,9 +26,9 @@
 </head>
 <body>
 
-<h1>Building the tablet app in Android Studio</h1>
-<p class="sub">The app <b class="he">בד"ח סופה</b>, built on this computer and installed on the tablets by USB.
-You need Android Studio (from the software catalog) and these PDFs.</p>
+<h1>Installing the app on the closed network</h1>
+<p class="sub">The app <b class="he">בד"ח סופה</b> on the tablets (built here in Android Studio, sections 1 to 4) and as a
+program on this computer (section 5). Everything comes from these PDFs.</p>
 
 <table>
   <tr><th>PDF</th><th>What it is</th></tr>
@@ -38,6 +38,7 @@ You need Android Studio (from the software catalog) and these PDFs.</p>
   <tr><td>4-AndroidManifest.xml.pdf</td><td>The app's settings</td></tr>
   <tr><td>5-strings.xml.pdf</td><td>The app's name under its icon</td></tr>
   <tr><td>6- and 7-ic_launcher_...xml.pdf</td><td>The app's icon (sphere and paper plane)</td></tr>
+  <tr><td>8-install-desktop.js.pdf</td><td>Puts the app on this computer as a program (section 5)</td></tr>
 </table>
 
 <h2>1. Make the project (first time only)</h2>
@@ -95,8 +96,28 @@ Then for each PDF:</p>
 </ol>
 <div class="ok"><b>Updates</b>: when the content changes, only a new <b>2-index.html.pdf</b> comes in. Paste it into
 <span class="path">assets/index.html</span> (step 2), build (step 3) and install over the old app (step 4). Ticks and settings stay.</div>
-<div class="note">The app is signed with a key that Android Studio keeps for this Windows user. Build updates as the same user on the
+<div class="note">The tablet app is signed with a key that Android Studio keeps for this Windows user. Build updates as the same user on the
 same computer; an app built elsewhere won't install over it until the old one is uninstalled from the tablet.</div>
+
+<h2 style="break-before: page">5. The app as a program on this computer</h2>
+<p>An icon on the desktop and in the Start menu opens the app in its own window, like any program: no tabs, no
+address bar, with the app's icon. It uses Chrome (or Edge) and Node.js, which are already on this computer.
+This doesn't need Android Studio.</p>
+<ol>
+  <li>Make a folder, for example <span class="path">Documents\Bdolach setup</span>.</li>
+  <li>Put <code>index.html</code> in it: copy the one from step 2 (in <span class="path">app\src\main\assets</span>), or make it
+    again from <b>2-index.html.pdf</b> in Notepad.</li>
+  <li>Open <b>Notepad</b>, paste all of <b>8-install-desktop.js.pdf</b> into it and delete the two lines at the top.
+    <b>File</b> &rarr; <b>Save as</b> &rarr; in that folder, <b>Save as type: All files</b>, name <code>install-desktop.js</code>.</li>
+  <li>Open a command prompt in that folder: click the folder's address bar, type <code>cmd</code> and press Enter.
+    (The Anaconda <b>CMD.exe Prompt</b> works too.)</li>
+  <li>Type <code>node install-desktop.js</code> and press Enter. It says <b>Done</b> when the icons are in place.</li>
+</ol>
+<div class="ok">The icon <b class="he">בד״ח סופה</b> is now on the desktop and in the Start menu (you can also pin it to the taskbar).
+<b>Updates</b>: put the new <code>index.html</code> in the same folder and run <code>node install-desktop.js</code> again.
+To remove it: delete the two icons and the folder <span class="path">%LOCALAPPDATA%\Bdolach</span>.</div>
+<div class="note">If it says it can't find Chrome or Edge, or Windows blocks it, the window shows why. Ticks and night mode are
+kept by Chrome on this computer, separately from the tablets.</div>
 
 </body>
 </html>
