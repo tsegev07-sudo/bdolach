@@ -1,18 +1,28 @@
-FINAL app files for the closed network (made 2026-12-22)
+﻿Bdolach (בד"ח סופה) - FINAL app files (2026-12-22)
+=================================================
+The same text in Hebrew: 0-קרא-אותי.txt
 
-Take this whole folder to the closed computer (or just bdolach-closed-network.zip,
-which holds everything else in this folder).
+1-tablet
+   bdolach.apk - the tablet app.
+   1. Connect the tablet to the computer by USB; on the tablet choose "File transfer".
+   2. Copy bdolach.apk into the tablet's Download folder.
+   3. On the tablet open Files, go to Download and tap bdolach.apk.
+   4. If asked, allow installing from this source, then tap Install.
+   5. The app appears with its icon. No browser or internet needed.
+   Update: install the new apk the same way; it replaces the old one and keeps the ticks.
 
-1-steps.pdf                     Read first: the steps, with a table of which file goes where.
-2-index.html.pdf                The app itself (all pages, styles and code in one file).
-3-MainActivity.java.pdf         Tablet app (Android Studio), see 1-steps.pdf.
-4-AndroidManifest.xml.pdf       Tablet app (Android Studio).
-5-strings.xml.pdf               Tablet app (Android Studio): the app's name.
-6-ic_launcher_background.xml.pdf  Tablet app (Android Studio): icon background.
-7-ic_launcher_foreground.xml.pdf  Tablet app (Android Studio): icon picture.
-8-install-desktop.js.pdf        Puts the app on the computer's desktop and Start menu.
-index.html                      The same app as 2-index.html.pdf, ready to open,
-                                if a plain file may be carried in.
+2-computer (the closed-network computer)
+   index.html         - the app.
+   install-desktop.js - puts the app on the desktop and in the Start menu.
+   1. Copy both files into one folder.
+   2. Type cmd in the folder's address bar and press Enter.
+   3. Type:  node install-desktop.js  and press Enter.
+   4. The icon appears on the desktop and in the Start menu; it opens in its own window.
+   Remove: delete the icon and the folder %LOCALAPPDATA%\Bdolach
 
-From each PDF: select all, copy, paste into the file named in its first line,
-and delete the two lines above the code.
+3-backup-PDFs (backup only)
+   Only if nothing but PDFs may enter the closed network: the same app as PDFs to
+   copy from. Steps in 1-steps.pdf.
+
+What may be carried into the closed network (an APK, an HTML or JS file) is for
+your information-security rules to decide.

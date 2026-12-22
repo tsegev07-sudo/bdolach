@@ -6,3 +6,4 @@ node_modules/
 www/js/capacitor.js
 # Built by tools/make-offline.py
 /dist/
+/FINAL-app-files-closed-network.zip

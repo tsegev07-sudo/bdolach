@@ -130,18 +130,10 @@ button {
 :root[data-theme="night"] .tab.active[data-tab="green"]  { background: #357a2e; }
 :root[data-theme="night"] .tab.active[data-tab="red"]    { background: #8a3f3f; }
 
-/* A tab with no pages yet: dimmer still, and marked "בקרוב" (coming soon) */
+/* A tab with no pages yet: dimmer still, and can't be tapped */
 .tab:disabled {
   opacity: 0.75;
   cursor: default;
-  line-height: 1.15;
-}
-
-.tab:disabled::after {
-  content: 'בקרוב';
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* ---------- Top bar ---------- */

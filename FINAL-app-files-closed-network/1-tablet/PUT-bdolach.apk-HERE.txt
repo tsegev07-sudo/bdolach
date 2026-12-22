@@ -1,0 +1,8 @@
+﻿שים כאן את bdolach.apk  /  Put bdolach.apk here
+
+להורדה (מחשב או טלפון עם אינטרנט, מחובר ל-GitHub):
+To download (a computer or phone with internet, signed in to GitHub):
+
+https://github.com/tsegev07-sudo/bdolach/actions/workflows/android.yml
+  -> הריצה העליונה עם V ירוק על main  /  the top green run on main
+  -> Artifacts -> bdolach-apk  (קובץ zip, בתוכו bdolach.apk  /  a zip holding bdolach.apk)
