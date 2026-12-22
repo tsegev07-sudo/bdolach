@@ -20,9 +20,5 @@ The same text in Hebrew: 0-קרא-אותי.txt
    4. The icon appears on the desktop and in the Start menu; it opens in its own window.
    Remove: delete the icon and the folder %LOCALAPPDATA%\Bdolach
 
-3-backup-PDFs (backup only)
-   Only if nothing but PDFs may enter the closed network: the same app as PDFs to
-   copy from. Steps in 1-steps.pdf.
-
 What may be carried into the closed network (an APK, an HTML or JS file) is for
 your information-security rules to decide.
